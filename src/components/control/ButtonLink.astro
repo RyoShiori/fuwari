@@ -6,38 +6,18 @@ interface Props {
 }
 const { badge, url, label } = Astro.props;
 ---
-<a href={url} aria-label={label}>
-    <button
-        class:list={`
-            w-full
-            h-10
-            rounded-lg
-            bg-none
-            hover:bg-[var(--btn-plain-bg-hover)]
-            active:bg-[var(--btn-plain-bg-active)]
-            transition-all
-            pl-2
-            hover:pl-3
-            
-            text-neutral-700
-            hover:text-[var(--primary)]
-            dark:text-neutral-300
-            dark:hover:text-[var(--primary)]
-        `
-        }
-    >
-        <div class="flex items-center justify-between relative mr-2">
-            <div class="overflow-hidden text-left whitespace-nowrap overflow-ellipsis  ">
-                <slot></slot>
-            </div>
-            { badge !== undefined && badge !== null && badge !== '' &&
-                <div class="transition px-2 h-7 ml-4 min-w-[2rem] rounded-lg text-sm font-bold
-                    text-[var(--btn-content)] dark:text-[var(--deep-text)]
-                    bg-[var(--btn-regular-bg)] dark:bg-[var(--primary)]
-                    flex items-center justify-center">
-                    { badge }
-                </div>
-            }
-        </div>
-    </button>
+
+<a
+	href={url}
+	aria-label={label}
+	class="group flex items-center justify-between w-full h-10 rounded-xl px-2.5 hover:pl-3.5 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] text-75 hover:text-[var(--primary)] transition-[padding-left,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+>
+	<span class="overflow-hidden text-left whitespace-nowrap text-ellipsis text-[14px] font-medium">
+		<slot></slot>
+	</span>
+	{badge !== undefined && badge !== null && badge !== "" && (
+		<span class="shiori-mono px-2 h-6 ml-3 min-w-[1.75rem] rounded-full text-xs font-bold text-[var(--btn-content)] bg-[var(--btn-regular-bg)] flex items-center justify-center">
+			{badge}
+		</span>
+	)}
 </a>

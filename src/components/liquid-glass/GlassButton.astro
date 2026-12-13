@@ -1,0 +1,95 @@
+---
+import type { GlassMaterial } from "@/lib/liquid-glass";
+
+interface Props {
+	material?: GlassMaterial;
+	size?: "sm" | "md" | "lg";
+	href?: string;
+	target?: string;
+	rel?: string;
+	type?: "button" | "submit" | "reset";
+	id?: string;
+	ariaLabel?: string;
+	pull?: boolean;
+	swell?: boolean;
+	tint?: number;
+	blur?: number;
+	class?: string;
+	onclick?: string;
+}
+
+const {
+	material = "clear",
+	size = "md",
+	href,
+	target,
+	rel,
+	type = "button",
+	id,
+	ariaLabel,
+	pull = true,
+	swell = true,
+	tint,
+	blur,
+	class: className = "",
+	onclick,
+} = Astro.props;
+
+const sizes = {
+	sm: "h-8 gap-1.5 px-4 text-[13px]",
+	md: "h-10 gap-2 px-5 text-sm",
+	lg: "h-12 gap-2 px-6 text-[15px]",
+};
+
+const corners = /(^|\s)!?rounded-/.test(className) ? "" : "rounded-full";
+const fallback = material === "clear" ? "glass-fallback-clear" : "";
+const classes = [
+	"inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap select-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]",
+	corners,
+	sizes[size],
+	fallback,
+	className,
+]
+	.filter(Boolean)
+	.join(" ");
+
+const dataAttrs = {
+	"data-liquid-glass": "button",
+	"data-glass-host": "",
+	"data-glass-material": material,
+	"data-glass-pull": String(pull),
+	"data-glass-swell": String(swell),
+	...(tint !== undefined ? { "data-glass-tint": String(tint) } : {}),
+	...(blur !== undefined ? { "data-glass-blur": String(blur) } : {}),
+};
+---
+
+{href ? (
+	<a
+		id={id}
+		href={href}
+		target={target}
+		rel={rel ?? (target === "_blank" ? "noopener noreferrer" : undefined)}
+		aria-label={ariaLabel}
+		draggable="false"
+		class={classes}
+		{...dataAttrs}
+	>
+		<span class="relative z-10 inline-flex items-center justify-center gap-[inherit] pointer-events-none">
+			<slot />
+		</span>
+	</a>
+) : (
+	<button
+		id={id}
+		type={type}
+		aria-label={ariaLabel}
+		class={classes}
+		onclick={onclick}
+		{...dataAttrs}
+	>
+		<span class="relative z-10 inline-flex items-center justify-center gap-[inherit] pointer-events-none">
+			<slot />
+		</span>
+	</button>
+)}

@@ -2,6 +2,7 @@
 import type { Page } from "astro";
 import { Icon } from "astro-icon/components";
 import { url } from "../../utils/url-utils";
+import GlassButton from "../liquid-glass/GlassButton.astro";
 
 interface Props {
 	page: Page;
@@ -10,15 +11,12 @@ interface Props {
 }
 
 const { page, style } = Astro.props;
-
-const HIDDEN = -1;
-
 const className = Astro.props.class;
 
+const HIDDEN = -1;
 const ADJ_DIST = 2;
 const VISIBLE = ADJ_DIST * 2 + 1;
 
-// for test
 let count = 1;
 let l = page.currentPage;
 let r = page.currentPage;
@@ -36,7 +34,7 @@ while (r + 1 <= page.lastPage && count < VISIBLE) {
 	r++;
 }
 
-let pages: number[] = [];
+const pages: number[] = [];
 if (l > 1) pages.push(1);
 if (l === 3) pages.push(2);
 if (l > 3) pages.push(HIDDEN);
@@ -51,34 +49,77 @@ const getPageUrl = (p: number) => {
 };
 ---
 
-<div class:list={[className, "flex flex-row gap-3 justify-center"]} style={style}>
-    <a href={page.url.prev || ""} aria-label={page.url.prev ? "Previous Page" : null}
-       class:list={["btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11",
-           {"disabled": page.url.prev == undefined}
-       ]}
-    >
-        <Icon name="material-symbols:chevron-left-rounded" class="text-[1.75rem]"></Icon>
-    </a>
-    <div class="bg-[var(--card-bg)] flex flex-row rounded-lg items-center text-neutral-700 dark:text-neutral-300 font-bold">
-        {pages.map((p) => {
-            if (p == HIDDEN)
-                return <Icon name="material-symbols:more-horiz" class="mx-1"/>;
-            if (p == page.currentPage)
-                return <div class="h-11 w-11 rounded-lg bg-[var(--primary)] flex items-center justify-center
-                    font-bold text-white dark:text-black/70"
-                >
-                    {p}
-                </div>
-            return <a href={url(getPageUrl(p))} aria-label={`Page ${p}`}
-                class="btn-card w-11 h-11 rounded-lg overflow-hidden active:scale-[0.85]"
-            >{p}</a>
-        })}
-    </div>
-    <a href={page.url.next || ""} aria-label={page.url.next ? "Next Page" : null}
-       class:list={["btn-card overflow-hidden rounded-lg text-[var(--primary)] w-11 h-11",
-           {"disabled": page.url.next == undefined}
-       ]}
-    >
-        <Icon name="material-symbols:chevron-right-rounded" class="text-[1.75rem]"></Icon>
-    </a>
-</div>
+{page.lastPage > 1 && (
+	<nav aria-label="分页导航" class:list={[className, "flex flex-row gap-2 justify-center items-center py-2"]} style={style}>
+		{page.url.prev ? (
+			<GlassButton
+				material="clear"
+				size="md"
+				href={page.url.prev}
+				ariaLabel="上一页"
+				class="w-10 h-10 !px-0 rounded-full text-[var(--primary)]"
+			>
+				<Icon name="material-symbols:chevron-left-rounded" class="text-[1.5rem]" />
+			</GlassButton>
+		) : (
+			<span
+				aria-disabled="true"
+				class="inline-flex w-10 h-10 items-center justify-center rounded-full border border-[var(--card-border)] bg-[var(--card-bg)]/60 text-black/20 dark:text-white/20"
+			>
+				<Icon name="material-symbols:chevron-left-rounded" class="text-[1.5rem]" />
+			</span>
+		)}
+
+		<div class="flex flex-row items-center gap-2">
+			{pages.map((p) => {
+				if (p === HIDDEN) {
+					return <Icon name="material-symbols:more-horiz" class="mx-1 text-50" />;
+				}
+				if (p === page.currentPage) {
+					return (
+						<span
+							aria-current="page"
+							data-liquid-glass="button"
+							data-glass-host=""
+							data-glass-material="tinted"
+							data-glass-pull="false"
+							class="shiori-mono glass-btn-ink inline-flex h-10 w-10 items-center justify-center rounded-full font-bold text-sm select-none"
+						>
+							<span class="relative z-10 pointer-events-none">{p}</span>
+						</span>
+					);
+				}
+				return (
+					<GlassButton
+						material="clear"
+						size="md"
+						href={url(getPageUrl(p))}
+						ariaLabel={`第 ${p} 页`}
+						class="shiori-mono w-10 h-10 !px-0 rounded-full text-90"
+					>
+						{p}
+					</GlassButton>
+				);
+			})}
+		</div>
+
+		{page.url.next ? (
+			<GlassButton
+				material="clear"
+				size="md"
+				href={page.url.next}
+				ariaLabel="下一页"
+				class="w-10 h-10 !px-0 rounded-full text-[var(--primary)]"
+			>
+				<Icon name="material-symbols:chevron-right-rounded" class="text-[1.5rem]" />
+			</GlassButton>
+		) : (
+			<span
+				aria-disabled="true"
+				class="inline-flex w-10 h-10 items-center justify-center rounded-full border border-[var(--card-border)] bg-[var(--card-bg)]/60 text-black/20 dark:text-white/20"
+			>
+				<Icon name="material-symbols:chevron-right-rounded" class="text-[1.5rem]" />
+			</span>
+		)}
+	</nav>
+)}

@@ -1,152 +1,330 @@
-@tailwind components;
-
-@layer components {
-    .card-base {
-        @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] transition;
-    }
-    h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, blockquote, code, pre, table, th, td, strong {
-        @apply transition;
-    }
-    .card-shadow {
-        @apply drop-shadow-[0_2px_4px_rgba(0,0,0,0.005)]
-    }
-    .expand-animation {
-        @apply relative before:ease-out before:transition active:bg-none hover:before:bg-[var(--btn-plain-bg-hover)] active:before:bg-[var(--btn-plain-bg-active)] z-0
-        before:absolute before:rounded-[inherit] before:inset-0 before:scale-[0.85] hover:before:scale-100 before:-z-10
-    }
-    .link {
-        @apply transition rounded-md p-1 -m-1 expand-animation;
-    }
-    .link-lg {
-        @apply transition rounded-md p-1.5 -m-1.5 expand-animation;
-    }
-    .float-panel {
-        @apply top-[5.25rem] rounded-[var(--radius-large)] overflow-hidden bg-[var(--float-panel-bg)] transition shadow-xl dark:shadow-none
-    }
-    .float-panel-closed {
-        @apply -translate-y-1 opacity-0 pointer-events-none
-    }
-    .search-panel mark {
-        @apply bg-transparent text-[var(--primary)]
-    }
-
-    .btn-card {
-        @apply transition flex items-center justify-center bg-[var(--card-bg)] hover:bg-[var(--btn-card-bg-hover)]
-        active:bg-[var(--btn-card-bg-active)]
-    }
-    .btn-card.disabled {
-        @apply pointer-events-none text-black/10 dark:text-white/10
-    }
-    .btn-plain {
-        @apply transition relative flex items-center justify-center bg-none
-        text-black/75 hover:text-[var(--primary)] dark:text-white/75 dark:hover:text-[var(--primary)];
-        &:not(.scale-animation) {
-            @apply hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]
-        }
-        &.scale-animation {
-            @apply expand-animation;
-            &.current-theme-btn {
-                @apply before:scale-100 before:opacity-100 before:bg-[var(--btn-plain-bg-hover)] text-[var(--primary)]
-            }
-        }
-    }
-    .btn-regular {
-        @apply transition flex items-center justify-center bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] active:bg-[var(--btn-regular-bg-active)]
-        text-[var(--btn-content)] dark:text-white/75
-    }
-
-    .link-underline {
-        @apply transition underline decoration-2 decoration-dashed decoration-[var(--link-underline)]
-        hover:decoration-[var(--link-hover)] active:decoration-[var(--link-active)] underline-offset-[0.25rem]
-    }
-
-    .toc-hide,
-    .toc-not-ready {
-        @apply opacity-0 pointer-events-none
-    }
-
-    #toc-inner-wrapper {
-        mask-image: linear-gradient(to bottom, transparent 0%, black 2rem, black calc(100% - 2rem), transparent 100%);
-    }
-
-    .hide-scrollbar {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
-    }
-    .hide-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
-
-    .text-90 {
-        @apply text-black/90 dark:text-white/90
-    }
-    .text-75 {
-        @apply text-black/75 dark:text-white/75
-    }
-    .text-50 {
-        @apply text-black/50 dark:text-white/50
-    }
-    .text-30 {
-        @apply text-black/30 dark:text-white/30
-    }
-    .text-25 {
-        @apply text-black/25 dark:text-white/25
-    }
-
-    .meta-icon {
-        @apply w-8 h-8 transition rounded-md flex items-center justify-center bg-[var(--btn-regular-bg)]
-        text-[var(--btn-content)] mr-2
-    }
-    .with-divider {
-        @apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-[var(--meta-divider)] before:text-sm
-        before:font-medium before:first-of-type:hidden before:transition
-    }
-
-    .btn-regular-dark {
-        @apply flex items-center justify-center
-        bg-[oklch(0.45_0.01_var(--hue))] hover:bg-[oklch(0.50_0.01_var(--hue))] active:bg-[oklch(0.55_0.01_var(--hue))]
-        dark:bg-[oklch(0.30_0.02_var(--hue))] dark:hover:bg-[oklch(0.35_0.03_var(--hue))] dark:active:bg-[oklch(0.40_0.03_var(--hue))]
-    }
-    .btn-regular-dark.success {
-        @apply bg-[oklch(0.75_0.14_var(--hue))] dark:bg-[oklch(0.75_0.14_var(--hue))]
-    }
+@font-face {
+	font-family: "Bricolage";
+	src: url("/fonts/bricolage.woff") format("woff");
+	font-weight: 800;
+	font-style: normal;
+	font-display: swap;
 }
 
-.custom-md img, #post-cover img {
-    @apply cursor-zoom-in
+@font-face {
+	font-family: "Space Mono";
+	src: url("/fonts/space-mono.woff") format("woff");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
+@tailwind components;
+
+:root {
+	accent-color: var(--primary);
+}
+
+html {
+	color: var(--ink);
+	background-color: var(--page-bg);
+	scroll-padding-top: 5.5rem;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 3px;
+}
+
+.skip-link {
+	position: fixed;
+	z-index: 80;
+	left: 1rem;
+	top: 0.75rem;
+	padding: 0.5rem 1rem;
+	border-radius: 999px;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--ink);
+	background: var(--card-bg);
+	border: 1px solid var(--card-border);
+	box-shadow: 0 8px 24px rgba(37, 36, 46, 0.14);
+	transform: translateY(-200%);
+	transition: transform 160ms var(--ease-out);
+}
+
+.skip-link:focus {
+	transform: translateY(0);
+}
+
+/* Soft pastel sky-and-sakura atmospheric wash echoing DannyFeng.top's hero sky.
+   Gives the floating liquid-glass top bar organic color gradients to refract right on initial paint. */
+.shiori-atmosphere {
+	position: fixed;
+	inset: 0 0 auto 0;
+	height: 22rem;
+	pointer-events: none;
+	z-index: 0;
+	background:
+		radial-gradient(60% 90% at 14% -10%, rgba(168, 217, 245, 0.34), transparent 72%),
+		radial-gradient(48% 82% at 86% -12%, rgba(255, 198, 220, 0.24), transparent 72%),
+		radial-gradient(40% 70% at 52% -16%, rgba(255, 227, 146, 0.20), transparent 70%);
+}
+
+:root.dark .shiori-atmosphere {
+	background:
+		radial-gradient(58% 88% at 15% -12%, rgba(114, 178, 224, 0.14), transparent 72%),
+		radial-gradient(48% 82% at 85% -14%, rgba(210, 118, 156, 0.13), transparent 72%),
+		radial-gradient(42% 72% at 50% -18%, rgba(168, 138, 224, 0.09), transparent 70%);
+}
+
+@layer components {
+	.card-base {
+		@apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] border border-[var(--card-border)] shadow-[0_1px_2px_rgba(37,36,46,0.04)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.22)];
+		transition:
+			background-color 180ms var(--ease-out),
+			border-color 180ms var(--ease-out),
+			box-shadow 180ms var(--ease-out);
+	}
+
+	.card-shadow {
+		@apply drop-shadow-[0_2px_6px_rgba(37,36,46,0.03)];
+	}
+
+	.expand-animation {
+		@apply relative z-0 before:absolute before:rounded-[inherit] before:inset-0 before:scale-[0.9] before:-z-10;
+		&::before {
+			transition:
+				transform 180ms var(--ease-out),
+				background-color 160ms var(--ease-out),
+				opacity 160ms var(--ease-out);
+		}
+		&:active {
+			@apply bg-none;
+		}
+		&:active::before {
+			background-color: var(--btn-plain-bg-active);
+			transform: scale(1);
+		}
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.expand-animation:hover::before {
+			background-color: var(--btn-plain-bg-hover);
+			transform: scale(1);
+		}
+	}
+
+	.link {
+		@apply rounded-md p-1 -m-1 expand-animation;
+		transition: color 150ms var(--ease-out);
+	}
+
+	.link-lg {
+		@apply rounded-md p-1.5 -m-1.5 expand-animation;
+		transition: color 150ms var(--ease-out);
+	}
+
+	.float-panel {
+		@apply top-[3.75rem] rounded-[1.25rem] overflow-hidden;
+		transform-origin: top right;
+		transition:
+			opacity 180ms var(--ease-out),
+			transform 200ms var(--ease-out);
+	}
+
+	.float-panel-closed {
+		opacity: 0;
+		transform: translateY(-6px) scale(0.96);
+		pointer-events: none;
+	}
+
+	.search-panel mark {
+		@apply bg-transparent text-[var(--primary)] font-semibold;
+	}
+
+	.btn-card {
+		@apply flex items-center justify-center bg-[var(--card-bg)] border border-[var(--card-border)] active:bg-[var(--btn-card-bg-active)];
+		transition:
+			background-color 150ms var(--ease-out),
+			border-color 150ms var(--ease-out),
+			color 150ms var(--ease-out),
+			transform 140ms var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.btn-card:hover {
+			background-color: var(--btn-card-bg-hover);
+		}
+	}
+
+	.btn-card.disabled {
+		@apply pointer-events-none text-black/20 dark:text-white/20;
+	}
+
+	.btn-plain {
+		@apply relative flex items-center justify-center bg-none;
+		color: color-mix(in srgb, var(--ink) 82%, transparent);
+		transition:
+			color 150ms var(--ease-out),
+			background-color 150ms var(--ease-out),
+			transform 140ms var(--ease-out);
+		&:not(.scale-animation):active {
+			background-color: var(--btn-plain-bg-active);
+		}
+		&.scale-animation {
+			@apply expand-animation;
+			&.current-theme-btn {
+				@apply before:scale-100 before:opacity-100 before:bg-[var(--btn-plain-bg-hover)] text-[var(--primary)];
+			}
+		}
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.btn-plain:hover {
+			color: var(--primary);
+		}
+		.btn-plain:not(.scale-animation):hover {
+			background-color: var(--btn-plain-bg-hover);
+		}
+	}
+
+	.btn-regular {
+		@apply flex items-center justify-center bg-[var(--btn-regular-bg)] active:bg-[var(--btn-regular-bg-active)] text-[var(--btn-content)] dark:text-white/85;
+		transition:
+			background-color 150ms var(--ease-out),
+			color 150ms var(--ease-out),
+			transform 140ms var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.btn-regular:hover {
+			background-color: var(--btn-regular-bg-hover);
+		}
+	}
+
+	.link-underline {
+		@apply underline decoration-2 decoration-dashed decoration-[var(--link-underline)] hover:decoration-[var(--link-hover)] active:decoration-[var(--link-active)] underline-offset-[0.25rem];
+		transition:
+			color 150ms var(--ease-out),
+			text-decoration-color 150ms var(--ease-out);
+	}
+
+	.toc-hide,
+	.toc-not-ready {
+		@apply opacity-0 pointer-events-none;
+	}
+
+	#toc-inner-wrapper {
+		mask-image: linear-gradient(
+			to bottom,
+			transparent 0%,
+			black 2rem,
+			black calc(100% - 2rem),
+			transparent 100%
+		);
+	}
+
+	.hide-scrollbar {
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+	}
+	.hide-scrollbar::-webkit-scrollbar {
+		display: none;
+	}
+
+	/* High-legibility text hierarchy aligned with Shiori's --ink and --muted tokens */
+	.text-90 {
+		color: var(--ink);
+	}
+	.text-75 {
+		color: color-mix(in srgb, var(--ink) 84%, transparent);
+	}
+	.text-50 {
+		color: var(--muted);
+	}
+	.text-30 {
+		color: color-mix(in srgb, var(--muted) 85%, transparent);
+	}
+	.text-25 {
+		color: color-mix(in srgb, var(--muted) 72%, transparent);
+	}
+
+	.meta-icon {
+		@apply w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] mr-2;
+		transition:
+			background-color 160ms var(--ease-out),
+			color 160ms var(--ease-out);
+	}
+
+	.with-divider {
+		@apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-[var(--meta-divider)] before:text-sm before:font-medium before:first-of-type:hidden;
+	}
+
+	.btn-regular-dark {
+		@apply flex items-center justify-center bg-[oklch(0.42_0.012_var(--hue))] hover:bg-[oklch(0.48_0.014_var(--hue))] active:bg-[oklch(0.54_0.015_var(--hue))] dark:bg-[oklch(0.30_0.02_var(--hue))] dark:hover:bg-[oklch(0.35_0.03_var(--hue))] dark:active:bg-[oklch(0.40_0.03_var(--hue))];
+	}
+	.btn-regular-dark.success {
+		@apply bg-[oklch(0.68_0.14_var(--hue))] dark:bg-[oklch(0.75_0.14_var(--hue))];
+	}
+
+	.shiori-wordmark {
+		font-family: Bricolage, "PingFang SC", sans-serif;
+		font-weight: 800;
+		letter-spacing: -0.06em;
+		line-height: 0.95;
+	}
+
+	.shiori-mono {
+		font-family: "Space Mono", "JetBrains Mono Variable", ui-monospace, monospace;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.custom-md img,
+#post-cover img {
+	@apply cursor-zoom-in;
 }
 
 ::selection {
-    background-color: var(--selection-bg)
+	background-color: var(--selection-bg);
+	color: var(--selection-color);
 }
 
 .dash-line {
-    position: relative;
+	position: relative;
 }
 
 .dash-line::before {
-    content: "";
-    position: absolute;
-    width: 10%;
-    height: 100%;
-    left: calc(50% - 1px);
-    border-left: 2px dashed var(--line-color);
-    pointer-events: none;
-    transition: all 0.3s;
-    transform: translateY(-50%);
+	content: "";
+	position: absolute;
+	width: 10%;
+	height: 100%;
+	left: calc(50% - 1px);
+	border-left: 2px dashed var(--line-color);
+	pointer-events: none;
+	transition: border-color 200ms var(--ease-out);
+	transform: translateY(-50%);
 }
 
 .collapsed {
-    height: var(--collapsedHeight);
+	height: var(--collapsedHeight);
 }
 
 .custom-md spoiler {
-  @apply bg-[var(--codeblock-bg)] hover:bg-transparent px-1 py-0.5 overflow-hidden rounded-md transition-all duration-150;
+	@apply bg-[var(--codeblock-bg)] hover:bg-transparent px-1 py-0.5 overflow-hidden rounded-md;
+	transition:
+		background-color 150ms var(--ease-out),
+		color 150ms var(--ease-out);
 
-  &:not(:hover) {
-    color: var(--codeblock-bg);
-    * {
-        color: var(--codeblock-bg);
-    }
-  }
+	&:not(:hover) {
+		color: var(--codeblock-bg);
+		* {
+			color: var(--codeblock-bg);
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.float-panel {
+		transition: opacity 140ms ease;
+	}
+	.float-panel-closed {
+		transform: none;
+	}
 }

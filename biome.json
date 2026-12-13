@@ -11,6 +11,7 @@
 			"**",
 			"!**/src/**/*.css",
 			"!**/src/public/**/*",
+			"!**/src/lib/liquid-glass/upstream/**/*",
 			"!**/dist/**/*",
 			"!**/node_modules/**/*"
 		]

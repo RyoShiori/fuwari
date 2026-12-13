@@ -2,38 +2,120 @@
 import { Icon } from "astro-icon/components";
 import { profileConfig } from "../../config";
 import { url } from "../../utils/url-utils";
-import ImageWrapper from "../misc/ImageWrapper.astro";
+import GlassButton from "../liquid-glass/GlassButton.astro";
 
 const config = profileConfig;
 ---
-<div class="card-base p-3">
-    <a aria-label="Go to About Page" href={url('/about/')}
-       class="group block relative mx-auto mt-1 lg:mx-0 lg:mt-0 mb-3
-       max-w-[12rem] lg:max-w-none overflow-hidden rounded-xl active:scale-95">
-        <div class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
-        w-full h-full z-50 flex items-center justify-center">
-            <Icon name="fa6-regular:address-card"
-                  class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-5xl">
-            </Icon>
-        </div>
-        <ImageWrapper src={config.avatar || ""} alt="Profile Image of the Author" class="mx-auto lg:w-full h-full lg:mt-0 "></ImageWrapper>
-    </a>
-    <div class="px-2">
-        <div class="font-bold text-xl text-center mb-1 dark:text-neutral-50 transition">{config.name}</div>
-        <div class="h-1 w-5 bg-[var(--primary)] mx-auto rounded-full mb-2 transition"></div>
-        <div class="text-center text-neutral-400 mb-2.5 transition">{config.bio}</div>
-        <div class="flex flex-wrap gap-2 justify-center mb-1">
-            {config.links.length > 1 && config.links.map(item =>
-                    <a rel="me" aria-label={item.name} href={item.url} target="_blank" class="btn-regular rounded-lg h-10 w-10 active:scale-90">
-                        <Icon name={item.icon} class="text-[1.5rem]"></Icon>
-                    </a>
-            )}
-            {config.links.length == 1 && <a rel="me" aria-label={config.links[0].name} href={config.links[0].url} target="_blank"
-                                            class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95">
-                <Icon name={config.links[0].icon} class="text-[1.5rem]"></Icon>
-                {config.links[0].name}
-            </a>}
-        </div>
-    </div>
+
+<div class="card-base p-3.5">
+	<!-- Shiori portrait stage echoing DannyFeng.top's sun-disc & sticker pass -->
+	<div class="relative mx-auto mt-0.5 lg:mx-0 lg:mt-0 mb-3.5 max-w-[13rem] lg:max-w-none aspect-[1/1] rounded-[0.9rem] overflow-hidden bg-[#d5ecf7] dark:bg-[#272638] border border-black/[0.04] dark:border-white/[0.07]">
+		<span
+			aria-hidden="true"
+			class="absolute w-[78%] aspect-square rounded-full bg-[#ffe392] dark:bg-[#f2cc6c]/25 left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+		></span>
+		<button
+			type="button"
+			id="shiori-avatar-btn"
+			data-expressions={JSON.stringify([
+				url("/shiori/smile.webp"),
+				url("/shiori/wink.webp"),
+				url("/shiori/calm.webp"),
+			])}
+			aria-label="轻点切换 Shiori 表情"
+			class="group relative z-10 w-full h-full p-2.5 pb-0 flex items-end justify-center cursor-pointer active:scale-[0.98] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+		>
+			<img
+				id="shiori-avatar-img"
+				src={url("/shiori/smile.webp")}
+				width="348"
+				height="455"
+				alt="Shiori（しおり），冰蓝色短发旁系着蝴蝶结，颈间挂着白色耳机"
+				class="w-[90%] h-[94%] object-contain object-bottom select-none transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5"
+				draggable="false"
+			/>
+		</button>
+	</div>
+
+	<div class="px-1.5">
+		<div class="flex items-baseline justify-center gap-2 mb-1">
+			<a
+				href={url("/about/")}
+				class="font-display font-extrabold text-[1.35rem] tracking-[-0.03em] text-90 hover:text-[var(--primary)] transition-colors duration-150"
+				lang="en"
+			>
+				{config.name}
+			</a>
+			<span class="text-xs font-semibold text-50" lang="ja">しおり</span>
+		</div>
+
+		<p class="text-center text-[13.5px] leading-relaxed text-50 mb-3.5">
+			{config.bio}
+		</p>
+
+		<!-- Social links from DannyFeng.top -->
+		<div class="flex flex-wrap gap-1.5 justify-center mb-3.5">
+			{config.links.map((item) => (
+				<a
+					rel="me noopener noreferrer"
+					aria-label={item.name}
+					title={item.name}
+					href={item.url}
+					target={item.url.startsWith("mailto:") ? undefined : "_blank"}
+					class="btn-regular rounded-full h-9 w-9 active:scale-[0.93]"
+				>
+					<Icon name={item.icon} class="text-[1.1rem]" />
+				</a>
+			))}
+		</div>
+
+		<!-- Primary sub-site bridge to DannyFeng.top using Shiori's signature ink-black Liquid Glass button -->
+		<GlassButton
+			material="tinted"
+			size="md"
+			href="https://dannyfeng.top"
+			target="_blank"
+			ariaLabel="访问主站 DannyFeng.top"
+			class="glass-btn-ink w-full text-[13.5px]"
+		>
+			<span class="font-display tracking-[-0.02em]">DannyFeng.top</span>
+			<svg
+				class="w-3.5 h-3.5 shrink-0"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.1"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<path d="M7 17 17 7M9 7h8v8" />
+			</svg>
+		</GlassButton>
+	</div>
 </div>
 
+<script>
+function bindShioriAvatar() {
+	const btn = document.getElementById("shiori-avatar-btn");
+	const img = document.getElementById("shiori-avatar-img") as HTMLImageElement | null;
+	if (!btn || !img || btn.dataset.bound === "true") return;
+	btn.dataset.bound = "true";
+
+	let expressions: string[] = [];
+	try {
+		expressions = JSON.parse(btn.dataset.expressions || "[]");
+	} catch {
+		return;
+	}
+	if (expressions.length < 2) return;
+
+	let index = 0;
+	btn.addEventListener("click", () => {
+		index = (index + 1) % expressions.length;
+		img.src = expressions[index];
+	});
+}
+
+bindShioriAvatar();
+</script>

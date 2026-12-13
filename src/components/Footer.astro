@@ -1,21 +1,41 @@
 ---
-
 import { profileConfig } from "../config";
 import { url } from "../utils/url-utils";
 
 const currentYear = new Date().getFullYear();
 ---
 
-<!--<div class="border-t border-[var(&#45;&#45;primary)] mx-16 border-dashed py-8 max-w-[var(&#45;&#45;page-width)] flex flex-col items-center justify-center px-6">-->
-<div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
-<!--<div class="transition bg-[oklch(92%_0.01_var(&#45;&#45;hue))] dark:bg-black rounded-2xl py-8 mt-4 mb-8 flex flex-col items-center justify-center px-6">-->
-<div class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6">
-    <div class="transition text-50 text-sm text-center">
-        &copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}. All Rights Reserved. /
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('rss.xml')}>RSS</a> /
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
-        Powered by
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://astro.build">Astro</a> &
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
-    </div>
-</div>
+<footer class="mt-8 mb-10 pt-6 border-t border-[var(--line-divider)] px-2">
+	<div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-50">
+		<div class="flex items-center gap-2">
+			<img
+				src={url("/shiori/flower.svg")}
+				width="18"
+				height="18"
+				alt=""
+				class="w-[18px] h-[18px] shrink-0"
+			/>
+			<a
+				href="https://dannyfeng.top"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="link font-display font-extrabold text-90 hover:text-[var(--primary)] tracking-[-0.03em]"
+				lang="en"
+			>
+				DannyFeng.top
+			</a>
+			<span aria-hidden="true" class="text-[var(--meta-divider)]">·</span>
+			<span lang="ja" class="font-medium">しおり</span>
+		</div>
+
+		<div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center sm:text-right">
+			<span>&copy; <span id="copyright-year" class="shiori-mono">{currentYear}</span> {profileConfig.name}</span>
+			<span aria-hidden="true" class="text-[var(--meta-divider)]">/</span>
+			<a class="link text-[var(--primary)] font-medium" target="_blank" href={url("rss.xml")}>RSS</a>
+			<span aria-hidden="true" class="text-[var(--meta-divider)]">/</span>
+			<a class="link text-[var(--primary)] font-medium" target="_blank" href={url("sitemap-index.xml")}>Sitemap</a>
+			<span aria-hidden="true" class="text-[var(--meta-divider)]">/</span>
+			<a class="link text-[var(--primary)] font-medium" target="_blank" rel="noopener noreferrer" href="https://github.com/saicaca/fuwari">Fuwari</a>
+		</div>
+	</div>
+</footer>

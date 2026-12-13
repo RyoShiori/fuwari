@@ -5,10 +5,11 @@ import {
 	LIGHT_MODE,
 } from "@constants/constants.ts";
 import { expressiveCodeConfig } from "@/config";
+import { notifyGlassThemeChange } from "@/lib/liquid-glass";
 import type { LIGHT_DARK_MODE } from "@/types/config";
 
 export function getDefaultHue(): number {
-	const fallback = "250";
+	const fallback = "350";
 	const configCarrier = document.getElementById("config-carrier");
 	return Number.parseInt(configCarrier?.dataset.hue || fallback, 10);
 }
@@ -25,30 +26,32 @@ export function setHue(hue: number): void {
 		return;
 	}
 	r.style.setProperty("--hue", String(hue));
+	notifyGlassThemeChange();
 }
 
 export function applyThemeToDocument(theme: LIGHT_DARK_MODE) {
+	let isDark = false;
 	switch (theme) {
 		case LIGHT_MODE:
-			document.documentElement.classList.remove("dark");
+			isDark = false;
 			break;
 		case DARK_MODE:
-			document.documentElement.classList.add("dark");
+			isDark = true;
 			break;
 		case AUTO_MODE:
-			if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-				document.documentElement.classList.add("dark");
-			} else {
-				document.documentElement.classList.remove("dark");
-			}
+			isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
 			break;
 	}
+
+	document.documentElement.classList.toggle("dark", isDark);
+	document.documentElement.style.colorScheme = isDark ? "dark" : "light";
 
 	// Set the theme for Expressive Code
 	document.documentElement.setAttribute(
 		"data-theme",
 		expressiveCodeConfig.theme,
 	);
+	notifyGlassThemeChange();
 }
 
 export function setTheme(theme: LIGHT_DARK_MODE): void {

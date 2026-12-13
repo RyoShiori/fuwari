@@ -1,0 +1,53 @@
+---
+import type { GlassMaterial } from "@/lib/liquid-glass";
+
+interface Props {
+	preset?: "nav" | "surface" | "card" | "group";
+	material?: GlassMaterial;
+	tint?: number;
+	blur?: number;
+	swell?: boolean;
+	pull?: boolean;
+	id?: string;
+	class?: string;
+	ambientShadow?: boolean;
+	as?: "div" | "nav" | "section" | "aside";
+}
+
+const {
+	preset = "nav",
+	material = "clear",
+	tint,
+	blur,
+	swell = false,
+	pull = false,
+	id,
+	class: className = "",
+	ambientShadow = true,
+	as = "div",
+} = Astro.props as Props;
+
+const fallback =
+	material === "clear"
+		? preset === "surface" || preset === "card"
+			? "glass-fallback-surface"
+			: "glass-fallback-clear"
+		: "";
+
+const Tag = as;
+---
+
+<Tag
+	id={id}
+	data-liquid-glass={preset}
+	data-glass-host=""
+	data-glass-material={material}
+	data-glass-swell={String(swell)}
+	data-glass-pull={String(pull)}
+	data-glass-tint={tint !== undefined ? String(tint) : undefined}
+	data-glass-blur={blur !== undefined ? String(blur) : undefined}
+	class:list={[fallback, className]}
+>
+	{ambientShadow && <span aria-hidden="true" class="glass-ambient-shadow"></span>}
+	<slot />
+</Tag>

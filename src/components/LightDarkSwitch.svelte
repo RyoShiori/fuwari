@@ -10,90 +10,106 @@ import {
 } from "@utils/setting-utils.ts";
 import { onMount } from "svelte";
 import type { LIGHT_DARK_MODE } from "@/types/config.ts";
+import GlassTabs, {
+	type GlassTabOption,
+} from "./liquid-glass/GlassTabs.svelte";
+
+interface Props {
+	class?: string;
+}
+let _props: Props = $props();
 
 const seq: LIGHT_DARK_MODE[] = [LIGHT_MODE, DARK_MODE, AUTO_MODE];
 let mode: LIGHT_DARK_MODE = $state(AUTO_MODE);
 
+const modeOptions: GlassTabOption<LIGHT_DARK_MODE>[] = [
+	{ value: LIGHT_MODE, label: i18n(I18nKey.lightMode) },
+	{ value: DARK_MODE, label: i18n(I18nKey.darkMode) },
+	{ value: AUTO_MODE, label: i18n(I18nKey.systemMode) },
+];
+
+const iconMap: Record<string, string> = {
+	[LIGHT_MODE]: "material-symbols:wb-sunny-outline-rounded",
+	[DARK_MODE]: "material-symbols:dark-mode-outline-rounded",
+	[AUTO_MODE]: "material-symbols:radio-button-partial-outline",
+};
+
 onMount(() => {
 	mode = getStoredTheme();
 	const darkModePreference = window.matchMedia("(prefers-color-scheme: dark)");
-	const changeThemeWhenSchemeChanged: Parameters<
-		typeof darkModePreference.addEventListener<"change">
-	>[1] = (_e) => {
+	const onChange = () => {
 		applyThemeToDocument(mode);
 	};
-	darkModePreference.addEventListener("change", changeThemeWhenSchemeChanged);
+	darkModePreference.addEventListener("change", onChange);
 	return () => {
-		darkModePreference.removeEventListener(
-			"change",
-			changeThemeWhenSchemeChanged,
-		);
+		darkModePreference.removeEventListener("change", onChange);
 	};
 });
 
-function switchScheme(newMode: LIGHT_DARK_MODE) {
-	mode = newMode;
-	setTheme(newMode);
+function switchScheme(newMode: string) {
+	const next = newMode as LIGHT_DARK_MODE;
+	mode = next;
+	setTheme(next);
 }
 
 function toggleScheme() {
-	let i = 0;
-	for (; i < seq.length; i++) {
-		if (seq[i] === mode) {
-			break;
-		}
-	}
-	switchScheme(seq[(i + 1) % seq.length]);
+	const idx = seq.indexOf(mode);
+	const next = seq[(idx + 1) % seq.length];
+	switchScheme(next);
 }
 
 function showPanel() {
-	const panel = document.querySelector("#light-dark-panel");
-	panel.classList.remove("float-panel-closed");
+	for (const id of ["display-setting", "nav-menu-panel", "search-panel"]) {
+		document.getElementById(id)?.classList.add("float-panel-closed");
+	}
+	document
+		.getElementById("light-dark-panel")
+		?.classList.remove("float-panel-closed");
 }
 
 function hidePanel() {
-	const panel = document.querySelector("#light-dark-panel");
-	panel.classList.add("float-panel-closed");
+	document
+		.getElementById("light-dark-panel")
+		?.classList.add("float-panel-closed");
 }
 </script>
 
-<!-- z-50 make the panel higher than other float panels -->
-<div class="relative z-50" role="menu" tabindex="-1" onmouseleave={hidePanel}>
-    <button aria-label="Light/Dark Mode" role="menuitem" class="relative btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="scheme-switch" onclick={toggleScheme} onmouseenter={showPanel}>
-        <div class="absolute" class:opacity-0={mode !== LIGHT_MODE}>
-            <Icon icon="material-symbols:wb-sunny-outline-rounded" class="text-[1.25rem]"></Icon>
-        </div>
-        <div class="absolute" class:opacity-0={mode !== DARK_MODE}>
-            <Icon icon="material-symbols:dark-mode-outline-rounded" class="text-[1.25rem]"></Icon>
-        </div>
-        <div class="absolute" class:opacity-0={mode !== AUTO_MODE}>
-            <Icon icon="material-symbols:radio-button-partial-outline" class="text-[1.25rem]"></Icon>
-        </div>
-    </button>
+<div class="relative z-50" onmouseleave={hidePanel}>
+	<button
+		type="button"
+		aria-label="切换明暗主题"
+		aria-controls="light-dark-panel"
+		class="relative btn-plain scale-animation rounded-full h-9 w-9 active:scale-[0.94]"
+		id="scheme-switch"
+		onclick={toggleScheme}
+		onmouseenter={showPanel}
+	>
+		<div class="absolute transition-opacity duration-150" class:opacity-0={mode !== LIGHT_MODE}>
+			<Icon icon="material-symbols:wb-sunny-outline-rounded" class="text-[1.2rem]" />
+		</div>
+		<div class="absolute transition-opacity duration-150" class:opacity-0={mode !== DARK_MODE}>
+			<Icon icon="material-symbols:dark-mode-outline-rounded" class="text-[1.2rem]" />
+		</div>
+		<div class="absolute transition-opacity duration-150" class:opacity-0={mode !== AUTO_MODE}>
+			<Icon icon="material-symbols:radio-button-partial-outline" class="text-[1.2rem]" />
+		</div>
+	</button>
 
-    <div id="light-dark-panel" class="hidden lg:block absolute transition float-panel-closed top-11 -right-2 pt-5" >
-        <div class="card-base float-panel p-2">
-            <button class="flex transition whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium active:scale-95 mb-0.5"
-                    class:current-theme-btn={mode === LIGHT_MODE}
-                    onclick={() => switchScheme(LIGHT_MODE)}
-            >
-                <Icon icon="material-symbols:wb-sunny-outline-rounded" class="text-[1.25rem] mr-3"></Icon>
-                {i18n(I18nKey.lightMode)}
-            </button>
-            <button class="flex transition whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium active:scale-95 mb-0.5"
-                    class:current-theme-btn={mode === DARK_MODE}
-                    onclick={() => switchScheme(DARK_MODE)}
-            >
-                <Icon icon="material-symbols:dark-mode-outline-rounded" class="text-[1.25rem] mr-3"></Icon>
-                {i18n(I18nKey.darkMode)}
-            </button>
-            <button class="flex transition whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium active:scale-95"
-                    class:current-theme-btn={mode === AUTO_MODE}
-                    onclick={() => switchScheme(AUTO_MODE)}
-            >
-                <Icon icon="material-symbols:radio-button-partial-outline" class="text-[1.25rem] mr-3"></Icon>
-                {i18n(I18nKey.systemMode)}
-            </button>
-        </div>
-    </div>
+	<div
+		id="light-dark-panel"
+		class="hidden lg:block absolute float-panel float-panel-closed top-11 -right-1.5 pt-3"
+	>
+		<GlassTabs
+			ariaLabel="明暗外观"
+			surface="glass"
+			options={modeOptions}
+			value={mode}
+			onValueChange={switchScheme}
+			size="sm"
+		>
+			{#snippet icon(opt)}
+				<Icon icon={iconMap[opt.value]} class="text-[1rem]" />
+			{/snippet}
+		</GlassTabs>
+	</div>
 </div>

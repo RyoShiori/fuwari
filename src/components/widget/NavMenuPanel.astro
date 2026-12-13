@@ -1,32 +1,118 @@
 ---
 import { Icon } from "astro-icon/components";
-import { type NavBarLink } from "../../types/config";
-import { url } from "../../utils/url-utils";
+import type { NavBarLink } from "../../types/config";
+import { pathsEqual, url } from "../../utils/url-utils";
+import GlassSurface from "../liquid-glass/GlassSurface.astro";
 
 interface Props {
 	links: NavBarLink[];
 }
 
 const links = Astro.props.links;
+const currentPath = Astro.url.pathname;
 ---
-<div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
-    {links.map((link) => (
-        <a href={link.external ? link.url : url(link.url)} class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
-            hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
-        "
-           target={link.external ? "_blank" : null}
-        >
-            <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">
-                {link.name}
-            </div>
-            {!link.external && <Icon name="material-symbols:chevron-right-rounded"
-                  class="transition text-[1.25rem] text-[var(--primary)]"
-            >
-            </Icon>}
-            {link.external && <Icon name="fa6-solid:arrow-up-right-from-square"
-                  class="transition text-[0.75rem] text-black/25 dark:text-white/25 -translate-x-1"
-            >
-            </Icon>}
-        </a>
-    ))}
-</div>
+
+<GlassSurface
+	id="nav-menu-panel"
+	preset="surface"
+	material="clear"
+	blur={10.25}
+	tint={0.82}
+	class="float-panel float-panel-closed absolute right-0 min-w-[13.5rem] p-2 z-50 md:hidden"
+>
+	<nav aria-label="移动导航" class="flex flex-col gap-0.5">
+		{links.map((link) => {
+			const href = link.external ? link.url : url(link.url);
+			const isActive = !link.external && pathsEqual(currentPath, href);
+			return (
+				<a
+					href={href}
+					data-mobile-nav-link={!link.external ? href : undefined}
+					target={link.external ? "_blank" : undefined}
+					rel={link.external ? "noopener noreferrer" : undefined}
+					aria-current={isActive ? "page" : undefined}
+					class:list={[
+						"group flex justify-between items-center py-2.5 px-3.5 rounded-xl gap-6 transition-colors duration-150",
+						isActive
+							? "bg-[var(--btn-regular-bg)] text-[var(--primary)]"
+							: "text-90 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]",
+					]}
+				>
+					<span class:list={["font-semibold text-[15px]", link.external ? "font-display text-[var(--primary)]" : ""]}>
+						{link.name}
+					</span>
+					{!link.external && (
+						<Icon
+							name="material-symbols:chevron-right-rounded"
+							class="text-[1.25rem] text-[var(--primary)]"
+						/>
+					)}
+					{link.external && (
+						<Icon
+							name="fa6-solid:arrow-up-right-from-square"
+							class="text-[0.75rem] text-[var(--primary)] opacity-75"
+						/>
+					)}
+				</a>
+			);
+		})}
+	</nav>
+</GlassSurface>
+
+<script>
+function normalizeNavPath(path: string): string {
+	const clean = path.split("?")[0].split("#")[0];
+	return clean.endsWith("/") ? clean : `${clean}/`;
+}
+
+function syncMobileNavActive(targetPath?: string) {
+	const current = normalizeNavPath(targetPath ?? window.location.pathname);
+	const links = document.querySelectorAll<HTMLAnchorElement>(
+		"#nav-menu-panel a[data-mobile-nav-link]",
+	);
+	for (const el of links) {
+		const target = normalizeNavPath(el.dataset.mobileNavLink ?? "/");
+		const active =
+			target === "/" ? current === "/" : current.startsWith(target);
+		if (active) {
+			el.setAttribute("aria-current", "page");
+			el.classList.add("bg-[var(--btn-regular-bg)]", "text-[var(--primary)]");
+			el.classList.remove(
+				"text-90",
+				"hover:bg-[var(--btn-plain-bg-hover)]",
+				"active:bg-[var(--btn-plain-bg-active)]",
+			);
+		} else {
+			el.removeAttribute("aria-current");
+			el.classList.remove(
+				"bg-[var(--btn-regular-bg)]",
+				"text-[var(--primary)]",
+			);
+			el.classList.add(
+				"text-90",
+				"hover:bg-[var(--btn-plain-bg-hover)]",
+				"active:bg-[var(--btn-plain-bg-active)]",
+			);
+		}
+	}
+}
+
+syncMobileNavActive();
+const bindMobileNavSwup = () => {
+	window.swup?.hooks?.on("visit:start", (visit: { to: { url: string } }) => {
+		if (visit?.to?.url) {
+			try {
+				syncMobileNavActive(new URL(visit.to.url, window.location.origin).pathname);
+			} catch {
+				syncMobileNavActive(visit.to.url);
+			}
+		}
+	});
+	window.swup?.hooks?.on("page:view", () => syncMobileNavActive());
+};
+if (window.swup?.hooks) {
+	bindMobileNavSwup();
+} else {
+	document.addEventListener("swup:enable", bindMobileNavSwup, { once: true });
+}
+</script>
