@@ -7,12 +7,12 @@ import GlassButton from "../liquid-glass/GlassButton.astro";
 const config = profileConfig;
 ---
 
-<div class="card-base p-3.5">
-	<!-- Shiori portrait stage echoing DannyFeng.top's sun-disc & sticker pass -->
-	<div class="relative mx-auto mt-0.5 lg:mx-0 lg:mt-0 mb-3.5 max-w-[13rem] lg:max-w-none aspect-[1/1] rounded-[0.9rem] overflow-hidden bg-[#d5ecf7] dark:bg-[#272638] border border-black/[0.04] dark:border-white/[0.07]">
+<div class="w-full">
+	<!-- Unboxed Shiori cutout portrait over flat warm sun-disc, matching DannyFeng.top -->
+	<div class="relative mx-auto lg:mx-0 mb-5 w-44 lg:w-48 aspect-square flex items-end justify-center">
 		<span
 			aria-hidden="true"
-			class="absolute w-[78%] aspect-square rounded-full bg-[#ffe392] dark:bg-[#f2cc6c]/25 left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+			class="absolute w-[84%] aspect-square rounded-full bg-[#ffe392] dark:bg-[#ffe392]/15 left-1/2 top-[54%] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
 		></span>
 		<button
 			type="button"
@@ -23,7 +23,7 @@ const config = profileConfig;
 				url("/shiori/calm.webp"),
 			])}
 			aria-label="轻点切换 Shiori 表情"
-			class="group relative z-10 w-full h-full p-2.5 pb-0 flex items-end justify-center cursor-pointer active:scale-[0.98] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+			class="group relative z-10 w-full h-full flex items-end justify-center cursor-pointer active:scale-[0.98] transition-transform duration-150"
 		>
 			<img
 				id="shiori-avatar-img"
@@ -31,30 +31,30 @@ const config = profileConfig;
 				width="348"
 				height="455"
 				alt="Shiori（しおり），冰蓝色短发旁系着蝴蝶结，颈间挂着白色耳机"
-				class="w-[90%] h-[94%] object-contain object-bottom select-none transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5"
+				class="w-[92%] h-[96%] object-contain object-bottom select-none"
 				draggable="false"
 			/>
 		</button>
 	</div>
 
-	<div class="px-1.5">
-		<div class="flex items-baseline justify-center gap-2 mb-1">
+	<div class="text-center lg:text-left">
+		<div class="flex items-baseline justify-center lg:justify-start gap-2 mb-1.5">
 			<a
 				href={url("/about/")}
-				class="font-display font-extrabold text-[1.35rem] tracking-[-0.03em] text-90 hover:text-[var(--primary)] transition-colors duration-150"
+				class="font-display font-extrabold text-[1.45rem] tracking-[-0.03em] text-90 hover:underline decoration-1 underline-offset-4"
 				lang="en"
 			>
 				{config.name}
 			</a>
-			<span class="text-xs font-semibold text-50" lang="ja">しおり</span>
+			<span class="text-xs font-medium text-50" lang="ja">しおり</span>
 		</div>
 
-		<p class="text-center text-[13.5px] leading-relaxed text-50 mb-3.5">
+		<p class="text-[13.5px] leading-[1.65] text-50 mb-4 max-w-[16rem] mx-auto lg:mx-0">
 			{config.bio}
 		</p>
 
-		<!-- Social links from DannyFeng.top -->
-		<div class="flex flex-wrap gap-1.5 justify-center mb-3.5">
+		<!-- Quiet monochrome social links matching DannyFeng.top's contact icons -->
+		<div class="flex flex-wrap gap-1 justify-center lg:justify-start mb-5 -ml-1.5">
 			{config.links.map((item) => (
 				<a
 					rel="me noopener noreferrer"
@@ -62,21 +62,21 @@ const config = profileConfig;
 					title={item.name}
 					href={item.url}
 					target={item.url.startsWith("mailto:") ? undefined : "_blank"}
-					class="btn-regular rounded-full h-9 w-9 active:scale-[0.93]"
+					class="btn-plain rounded-lg h-8 w-8 active:scale-[0.95]"
 				>
 					<Icon name={item.icon} class="text-[1.1rem]" />
 				</a>
 			))}
 		</div>
 
-		<!-- Primary sub-site bridge to DannyFeng.top using Shiori's signature ink-black Liquid Glass button -->
+		<!-- Single signature ink-black Liquid Glass CTA matching DannyFeng.top -->
 		<GlassButton
 			material="tinted"
 			size="md"
 			href="https://dannyfeng.top"
 			target="_blank"
 			ariaLabel="访问主站 DannyFeng.top"
-			class="glass-btn-ink w-full text-[13.5px]"
+			class="glass-btn-ink w-full max-w-[15rem] lg:max-w-none text-[13.5px]"
 		>
 			<span class="font-display tracking-[-0.02em]">DannyFeng.top</span>
 			<svg
@@ -84,7 +84,7 @@ const config = profileConfig;
 				viewBox="0 0 24 24"
 				fill="none"
 				stroke="currentColor"
-				stroke-width="2.1"
+				stroke-width="2"
 				stroke-linecap="round"
 				stroke-linejoin="round"
 				aria-hidden="true"

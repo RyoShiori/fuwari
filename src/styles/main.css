@@ -52,47 +52,19 @@ html {
 	transform: translateY(0);
 }
 
-/* Soft pastel sky-and-sakura atmospheric wash echoing DannyFeng.top's hero sky.
-   Gives the floating liquid-glass top bar organic color gradients to refract right on initial paint. */
-.shiori-atmosphere {
-	position: fixed;
-	inset: 0 0 auto 0;
-	height: 22rem;
-	pointer-events: none;
-	z-index: 0;
-	background:
-		radial-gradient(60% 90% at 14% -10%, rgba(168, 217, 245, 0.34), transparent 72%),
-		radial-gradient(48% 82% at 86% -12%, rgba(255, 198, 220, 0.24), transparent 72%),
-		radial-gradient(40% 70% at 52% -16%, rgba(255, 227, 146, 0.20), transparent 70%);
-}
-
-:root.dark .shiori-atmosphere {
-	background:
-		radial-gradient(58% 88% at 15% -12%, rgba(114, 178, 224, 0.14), transparent 72%),
-		radial-gradient(48% 82% at 85% -14%, rgba(210, 118, 156, 0.13), transparent 72%),
-		radial-gradient(42% 72% at 50% -18%, rgba(168, 138, 224, 0.09), transparent 70%);
-}
-
 @layer components {
+	/* Quiet matte editorial plane aligned with DannyFeng.top (#faf9f5 paper / #141416 dark) */
 	.card-base {
-		@apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] border border-[var(--card-border)] shadow-[0_1px_2px_rgba(37,36,46,0.04)] dark:shadow-[0_2px_10px_rgba(0,0,0,0.22)];
-		transition:
-			background-color 180ms var(--ease-out),
-			border-color 180ms var(--ease-out),
-			box-shadow 180ms var(--ease-out);
-	}
-
-	.card-shadow {
-		@apply drop-shadow-[0_2px_6px_rgba(37,36,46,0.03)];
+		@apply bg-transparent;
 	}
 
 	.expand-animation {
-		@apply relative z-0 before:absolute before:rounded-[inherit] before:inset-0 before:scale-[0.9] before:-z-10;
+		@apply relative z-0 before:absolute before:rounded-[inherit] before:inset-0 before:scale-[0.92] before:-z-10;
 		&::before {
 			transition:
-				transform 180ms var(--ease-out),
-				background-color 160ms var(--ease-out),
-				opacity 160ms var(--ease-out);
+				transform 160ms var(--ease-out),
+				background-color 150ms var(--ease-out),
+				opacity 150ms var(--ease-out);
 		}
 		&:active {
 			@apply bg-none;
@@ -130,7 +102,7 @@ html {
 
 	.float-panel-closed {
 		opacity: 0;
-		transform: translateY(-6px) scale(0.96);
+		transform: translateY(-6px) scale(0.97);
 		pointer-events: none;
 	}
 
@@ -139,17 +111,17 @@ html {
 	}
 
 	.btn-card {
-		@apply flex items-center justify-center bg-[var(--card-bg)] border border-[var(--card-border)] active:bg-[var(--btn-card-bg-active)];
+		@apply flex items-center justify-center border border-[var(--rule)] bg-transparent active:bg-[var(--btn-card-bg-active)];
 		transition:
 			background-color 150ms var(--ease-out),
 			border-color 150ms var(--ease-out),
-			color 150ms var(--ease-out),
-			transform 140ms var(--ease-out);
+			color 150ms var(--ease-out);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.btn-card:hover {
 			background-color: var(--btn-card-bg-hover);
+			border-color: var(--rule-strong);
 		}
 	}
 
@@ -159,7 +131,7 @@ html {
 
 	.btn-plain {
 		@apply relative flex items-center justify-center bg-none;
-		color: color-mix(in srgb, var(--ink) 82%, transparent);
+		color: var(--muted);
 		transition:
 			color 150ms var(--ease-out),
 			background-color 150ms var(--ease-out),
@@ -170,14 +142,14 @@ html {
 		&.scale-animation {
 			@apply expand-animation;
 			&.current-theme-btn {
-				@apply before:scale-100 before:opacity-100 before:bg-[var(--btn-plain-bg-hover)] text-[var(--primary)];
+				@apply before:scale-100 before:opacity-100 before:bg-[var(--btn-plain-bg-hover)] text-[var(--ink)];
 			}
 		}
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		.btn-plain:hover {
-			color: var(--primary);
+			color: var(--ink);
 		}
 		.btn-plain:not(.scale-animation):hover {
 			background-color: var(--btn-plain-bg-hover);
@@ -185,7 +157,7 @@ html {
 	}
 
 	.btn-regular {
-		@apply flex items-center justify-center bg-[var(--btn-regular-bg)] active:bg-[var(--btn-regular-bg-active)] text-[var(--btn-content)] dark:text-white/85;
+		@apply flex items-center justify-center bg-[var(--btn-regular-bg)] active:bg-[var(--btn-regular-bg-active)] text-[var(--btn-content)];
 		transition:
 			background-color 150ms var(--ease-out),
 			color 150ms var(--ease-out),
@@ -199,7 +171,7 @@ html {
 	}
 
 	.link-underline {
-		@apply underline decoration-2 decoration-dashed decoration-[var(--link-underline)] hover:decoration-[var(--link-hover)] active:decoration-[var(--link-active)] underline-offset-[0.25rem];
+		@apply underline decoration-1 decoration-[var(--link-underline)] hover:decoration-[var(--link-hover)] active:decoration-[var(--link-active)] underline-offset-[0.25rem];
 		transition:
 			color 150ms var(--ease-out),
 			text-decoration-color 150ms var(--ease-out);
@@ -228,39 +200,32 @@ html {
 		display: none;
 	}
 
-	/* High-legibility text hierarchy aligned with Shiori's --ink and --muted tokens */
+	/* Three strict neutral text roles aligned with Shiori */
 	.text-90 {
 		color: var(--ink);
 	}
 	.text-75 {
-		color: color-mix(in srgb, var(--ink) 84%, transparent);
+		color: var(--text-secondary);
 	}
 	.text-50 {
 		color: var(--muted);
 	}
 	.text-30 {
-		color: color-mix(in srgb, var(--muted) 85%, transparent);
+		color: var(--muted);
 	}
 	.text-25 {
-		color: color-mix(in srgb, var(--muted) 72%, transparent);
-	}
-
-	.meta-icon {
-		@apply w-7 h-7 rounded-lg flex items-center justify-center bg-[var(--btn-regular-bg)] text-[var(--btn-content)] mr-2;
-		transition:
-			background-color 160ms var(--ease-out),
-			color 160ms var(--ease-out);
+		color: var(--muted);
 	}
 
 	.with-divider {
-		@apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-[var(--meta-divider)] before:text-sm before:font-medium before:first-of-type:hidden;
+		@apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-[var(--meta-divider)] before:text-xs before:first-of-type:hidden;
 	}
 
 	.btn-regular-dark {
-		@apply flex items-center justify-center bg-[oklch(0.42_0.012_var(--hue))] hover:bg-[oklch(0.48_0.014_var(--hue))] active:bg-[oklch(0.54_0.015_var(--hue))] dark:bg-[oklch(0.30_0.02_var(--hue))] dark:hover:bg-[oklch(0.35_0.03_var(--hue))] dark:active:bg-[oklch(0.40_0.03_var(--hue))];
+		@apply flex items-center justify-center bg-[#32323a] hover:bg-[#3f3f48] active:bg-[#4a4a55] text-white;
 	}
 	.btn-regular-dark.success {
-		@apply bg-[oklch(0.68_0.14_var(--hue))] dark:bg-[oklch(0.75_0.14_var(--hue))];
+		@apply bg-[var(--primary)] text-white;
 	}
 
 	.shiori-wordmark {

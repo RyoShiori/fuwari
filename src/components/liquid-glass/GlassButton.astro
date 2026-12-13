@@ -75,6 +75,10 @@ const dataAttrs = {
 		class={classes}
 		{...dataAttrs}
 	>
+		<span
+			aria-hidden="true"
+			class={material === "tinted" ? "glass-btn-shadow" : "glass-ambient-shadow"}
+		></span>
 		<span class="relative z-10 inline-flex items-center justify-center gap-[inherit] pointer-events-none">
 			<slot />
 		</span>
@@ -88,6 +92,10 @@ const dataAttrs = {
 		onclick={onclick}
 		{...dataAttrs}
 	>
+		<span
+			aria-hidden="true"
+			class={material === "tinted" ? "glass-btn-shadow" : "glass-ambient-shadow"}
+		></span>
 		<span class="relative z-10 inline-flex items-center justify-center gap-[inherit] pointer-events-none">
 			<slot />
 		</span>

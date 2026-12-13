@@ -126,8 +126,7 @@ const bannerOffset =
 			document.documentElement.classList.toggle('dark', isDark);
 			document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
 
-			const hue = localStorage.getItem('hue') || configHue;
-			document.documentElement.style.setProperty('--hue', hue);
+			document.documentElement.style.setProperty('--hue', String(configHue));
 
 			let offset = Math.floor(window.innerHeight * (BANNER_HEIGHT_EXTEND / 100));
 			offset = offset - offset % 4;
@@ -141,6 +140,7 @@ const bannerOffset =
 		<slot name="head"></slot>
 
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`} />
+		<link rel="alternate" type="application/json" title={`${siteConfig.title} JSON Feed`} href={`${Astro.site}posts.json`} />
 	</head>
 	<body
 		class="min-h-screen"
@@ -148,7 +148,6 @@ const bannerOffset =
 		data-overlayscrollbars-initialize
 	>
 		<a class="skip-link" href="#swup-container">跳到正文</a>
-		<div class="shiori-atmosphere" aria-hidden="true"></div>
 		<ConfigCarrier></ConfigCarrier>
 		<slot />
 
@@ -206,7 +205,7 @@ import {
 	BANNER_HEIGHT_HOME,
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
 } from "../constants/constants";
-import { getHue, getStoredTheme, setHue, setTheme } from "../utils/setting-utils";
+import { getStoredTheme, setTheme } from "../utils/setting-utils";
 import { pathsEqual, url } from "../utils/url-utils";
 
 const bannerEnabled = !!document.getElementById("banner-wrapper");
@@ -227,10 +226,6 @@ function setClickOutsideToClose(panel: string, ignores: string[]) {
 	});
 }
 
-setClickOutsideToClose("display-setting", [
-	"display-setting",
-	"display-settings-switch",
-]);
 setClickOutsideToClose("nav-menu-panel", [
 	"nav-menu-panel",
 	"nav-menu-switch",
@@ -247,12 +242,7 @@ setClickOutsideToClose("light-dark-panel", [
 
 document.addEventListener("keydown", (event) => {
 	if (event.key !== "Escape") return;
-	for (const id of [
-		"display-setting",
-		"nav-menu-panel",
-		"search-panel",
-		"light-dark-panel",
-	]) {
+	for (const id of ["nav-menu-panel", "search-panel", "light-dark-panel"]) {
 		document.getElementById(id)?.classList.add("float-panel-closed");
 	}
 });
@@ -260,10 +250,6 @@ document.addEventListener("keydown", (event) => {
 function loadTheme() {
 	const theme = getStoredTheme();
 	setTheme(theme);
-}
-
-function loadHue() {
-	setHue(getHue());
 }
 
 function initCustomScrollbar() {
@@ -342,7 +328,6 @@ function showBanner() {
 
 function init() {
 	loadTheme();
-	loadHue();
 	initCustomScrollbar();
 	showBanner();
 	initLiquidGlassRuntime();
@@ -354,12 +339,7 @@ const setup = () => {
 	window.swup.hooks.on("link:click", () => {
 		document.documentElement.style.setProperty("--content-delay", "0ms");
 		// Close floating menus on navigation
-		for (const id of [
-			"display-setting",
-			"nav-menu-panel",
-			"search-panel",
-			"light-dark-panel",
-		]) {
+		for (const id of ["nav-menu-panel", "search-panel", "light-dark-panel"]) {
 			document.getElementById(id)?.classList.add("float-panel-closed");
 		}
 		if (!bannerEnabled) return;
@@ -423,6 +403,7 @@ if (window?.swup?.hooks) {
 const backToTopBtn = document.getElementById("back-to-top-btn");
 const toc = document.getElementById("toc-wrapper");
 const navbar = document.getElementById("navbar-wrapper");
+const floatingDock = document.getElementById("floating-nav-dock");
 
 function scrollFunction() {
 	const scrollY =
@@ -443,6 +424,9 @@ function scrollFunction() {
 
 	if (navbar) {
 		navbar.classList.toggle("is-scrolled", scrollY > 12);
+	}
+	if (floatingDock) {
+		floatingDock.classList.toggle("is-scrolled", scrollY > 12);
 	}
 
 	if (bannerEnabled && toc) {

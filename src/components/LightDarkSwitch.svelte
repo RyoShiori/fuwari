@@ -19,8 +19,11 @@ interface Props {
 }
 let _props: Props = $props();
 
-const seq: LIGHT_DARK_MODE[] = [LIGHT_MODE, DARK_MODE, AUTO_MODE];
 let mode: LIGHT_DARK_MODE = $state(AUTO_MODE);
+let rootEl: HTMLDivElement | undefined = $state();
+let panelEl: HTMLDivElement | undefined = $state();
+let hideTimer: ReturnType<typeof setTimeout> | null = null;
+let hoverOpenedAt = 0;
 
 const modeOptions: GlassTabOption<LIGHT_DARK_MODE>[] = [
 	{ value: LIGHT_MODE, label: i18n(I18nKey.lightMode) },
@@ -34,17 +37,62 @@ const iconMap: Record<string, string> = {
 	[AUTO_MODE]: "material-symbols:radio-button-partial-outline",
 };
 
-onMount(() => {
-	mode = getStoredTheme();
-	const darkModePreference = window.matchMedia("(prefers-color-scheme: dark)");
-	const onChange = () => {
-		applyThemeToDocument(mode);
-	};
-	darkModePreference.addEventListener("change", onChange);
-	return () => {
-		darkModePreference.removeEventListener("change", onChange);
-	};
-});
+function cancelHide() {
+	if (hideTimer !== null) {
+		clearTimeout(hideTimer);
+		hideTimer = null;
+	}
+}
+
+function showPanel(fromHover = false) {
+	cancelHide();
+	for (const id of ["nav-menu-panel", "search-panel"]) {
+		document.getElementById(id)?.classList.add("float-panel-closed");
+	}
+	if (panelEl?.classList.contains("float-panel-closed")) {
+		if (fromHover) hoverOpenedAt = performance.now();
+		panelEl.classList.remove("float-panel-closed");
+	}
+}
+
+function hidePanelNow() {
+	cancelHide();
+	panelEl?.classList.add("float-panel-closed");
+}
+
+function scheduleHide() {
+	cancelHide();
+	hideTimer = setTimeout(() => {
+		panelEl?.classList.add("float-panel-closed");
+		hideTimer = null;
+	}, 180);
+}
+
+function handlePointerEnter(event: PointerEvent) {
+	if (event.pointerType !== "mouse") return;
+	showPanel(true);
+}
+
+function handlePointerLeave(event: PointerEvent) {
+	if (event.pointerType !== "mouse") return;
+	scheduleHide();
+}
+
+function handleButtonClick() {
+	cancelHide();
+	if (!panelEl) return;
+	const isClosed = panelEl.classList.contains("float-panel-closed");
+	if (isClosed) {
+		showPanel(false);
+		return;
+	}
+	// If hovering just opened the popover right before the user clicked, keep it open instead of immediately dismissing it.
+	if (performance.now() - hoverOpenedAt < 350) {
+		hoverOpenedAt = 0;
+		return;
+	}
+	hidePanelNow();
+}
 
 function switchScheme(newMode: string) {
 	const next = newMode as LIGHT_DARK_MODE;
@@ -52,37 +100,41 @@ function switchScheme(newMode: string) {
 	setTheme(next);
 }
 
-function toggleScheme() {
-	const idx = seq.indexOf(mode);
-	const next = seq[(idx + 1) % seq.length];
-	switchScheme(next);
-}
+onMount(() => {
+	mode = getStoredTheme();
+	const darkModePreference = window.matchMedia("(prefers-color-scheme: dark)");
+	const onChange = () => {
+		applyThemeToDocument(mode);
+	};
+	darkModePreference.addEventListener("change", onChange);
 
-function showPanel() {
-	for (const id of ["display-setting", "nav-menu-panel", "search-panel"]) {
-		document.getElementById(id)?.classList.add("float-panel-closed");
-	}
-	document
-		.getElementById("light-dark-panel")
-		?.classList.remove("float-panel-closed");
-}
-
-function hidePanel() {
-	document
-		.getElementById("light-dark-panel")
-		?.classList.add("float-panel-closed");
-}
+	return () => {
+		cancelHide();
+		darkModePreference.removeEventListener("change", onChange);
+	};
+});
 </script>
 
-<div class="relative z-50" onmouseleave={hidePanel}>
+<div
+	bind:this={rootEl}
+	class="relative z-50"
+	role="presentation"
+	onpointerenter={handlePointerEnter}
+	onpointerleave={handlePointerLeave}
+	onfocusout={(e) => {
+		const next = e.relatedTarget;
+		if (!(next instanceof Node) || !rootEl?.contains(next)) {
+			hidePanelNow();
+		}
+	}}
+>
 	<button
 		type="button"
 		aria-label="切换明暗主题"
 		aria-controls="light-dark-panel"
-		class="relative btn-plain scale-animation rounded-full h-9 w-9 active:scale-[0.94]"
+		class="relative btn-plain scale-animation rounded-lg h-9 w-9 active:scale-[0.95]"
 		id="scheme-switch"
-		onclick={toggleScheme}
-		onmouseenter={showPanel}
+		onclick={handleButtonClick}
 	>
 		<div class="absolute transition-opacity duration-150" class:opacity-0={mode !== LIGHT_MODE}>
 			<Icon icon="material-symbols:wb-sunny-outline-rounded" class="text-[1.2rem]" />
@@ -95,9 +147,13 @@ function hidePanel() {
 		</div>
 	</button>
 
+	<!-- Positioned directly at top-full with pt-2.5 invisible hover bridge (zero dead gap!) -->
 	<div
+		bind:this={panelEl}
 		id="light-dark-panel"
-		class="hidden lg:block absolute float-panel float-panel-closed top-11 -right-1.5 pt-3"
+		role="presentation"
+		onpointerenter={handlePointerEnter}
+		class="light-dark-popover float-panel-closed absolute top-full -right-1 pt-2.5 z-50"
 	>
 		<GlassTabs
 			ariaLabel="明暗外观"
@@ -113,3 +169,12 @@ function hidePanel() {
 		</GlassTabs>
 	</div>
 </div>
+
+<style>
+	.light-dark-popover {
+		transform-origin: top right;
+		transition:
+			opacity 180ms var(--ease-out),
+			transform 200ms var(--ease-out);
+	}
+</style>

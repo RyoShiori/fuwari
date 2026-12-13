@@ -5,14 +5,18 @@ import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
+import FloatingNavTabs from "../components/liquid-glass/FloatingNavTabs.svelte";
 import ImageWrapper from "../components/misc/ImageWrapper.astro";
 import TOC from "../components/widget/TOC.astro";
-import { siteConfig } from "../config";
+import { navBarConfig, siteConfig } from "../config";
 import {
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_EXTEND,
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
 } from "../constants/constants";
+import { LinkPresets } from "../constants/link-presets";
+import type { LinkPreset, NavBarLink } from "../types/config";
+import { url } from "../utils/url-utils";
 import Layout from "./Layout.astro";
 
 interface Props {
@@ -39,14 +43,38 @@ const hasBannerLink = !!siteConfig.banner.credit.url;
 const mainPanelTop = siteConfig.banner.enable
 	? `calc(${BANNER_HEIGHT}vh - ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT}rem)`
 	: "5.75rem";
+
+const resolvedNavLinks = navBarConfig.links.map(
+	(item: NavBarLink | LinkPreset) => {
+		const link = typeof item === "number" ? LinkPresets[item] : item;
+		return {
+			name: link.name,
+			url: link.external ? link.url : url(link.url),
+			external: link.external,
+		};
+	},
+);
 ---
 
 <Layout title={title} banner={banner} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle}>
 	<slot slot="head" name="head"></slot>
 
-	<!-- Floating Rounded Liquid Glass Top Bar -->
-	<div id="top-row" class="fixed top-0 inset-x-0 z-50 pointer-events-none pt-3 md:pt-4 px-3 md:px-4">
-		<div id="navbar-wrapper" class="max-w-[var(--page-width)] mx-auto transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]">
+	<!-- Single Centered Floating Rounded Liquid Glass Tab Bar (direct viewport fixed, zero transform ancestor) -->
+	<div
+		id="floating-nav-dock"
+		class="hidden md:flex fixed top-4 left-1/2 -translate-x-1/2 z-50"
+	>
+		<FloatingNavTabs
+			client:load
+			links={resolvedNavLinks}
+			initialPath={Astro.url.pathname}
+			ariaLabel="主导航"
+		/>
+	</div>
+
+	<!-- Quiet Shiori Masthead (normal flow on desktop; single unified floating bar on mobile) -->
+	<div id="top-row" class="max-md:fixed max-md:top-0 max-md:inset-x-0 md:relative z-40 pt-3 md:pt-4 px-3 md:px-6">
+		<div id="navbar-wrapper" class="max-w-[var(--page-width)] mx-auto transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
 			<Navbar></Navbar>
 		</div>
 	</div>
@@ -69,11 +97,17 @@ const mainPanelTop = siteConfig.banner.enable
 	)}
 
 	<!-- Main Content -->
-	<div class="relative w-full z-30 pointer-events-none" style={`padding-top: ${mainPanelTop}`}>
-		<div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
+	<div
+		class:list={[
+			"relative w-full z-30",
+			siteConfig.banner.enable ? "" : "pt-[5.25rem] md:pt-10",
+		]}
+		style={siteConfig.banner.enable ? `padding-top: ${mainPanelTop}` : undefined}
+	>
+		<div class="relative max-w-[var(--page-width)] mx-auto">
 			<div
 				id="main-grid"
-				class="w-full left-0 right-0 grid grid-cols-[17.5rem_auto] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-4 px-3 md:px-4"
+				class="w-full left-0 right-0 grid grid-cols-[16.5rem_minmax(0,1fr)] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto] mx-auto gap-8 lg:gap-12 px-4 md:px-6"
 			>
 				{hasBannerCredit && (
 					<a
@@ -100,7 +134,7 @@ const mainPanelTop = siteConfig.banner.enable
 				)}
 
 				<SideBar
-					class="mb-4 row-start-2 row-end-3 col-span-2 lg:row-start-1 lg:row-end-2 lg:col-span-1 lg:max-w-[17.5rem] onload-animation"
+					class="mb-4 row-start-2 row-end-3 col-span-2 lg:row-start-1 lg:row-end-2 lg:col-span-1 lg:max-w-[16.5rem] onload-animation"
 					headings={headings}
 				/>
 

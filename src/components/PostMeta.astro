@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import { formatDateToYYYYMMDD } from "../utils/date-utils";
@@ -30,66 +29,48 @@ const displayUpdated = updated
 	: null;
 ---
 
-<div class:list={["flex flex-wrap text-50 items-center gap-x-4 gap-y-2", className]}>
-	<!-- publish date -->
-	<div class="flex items-center">
-		<div class="meta-icon">
-			<Icon name="material-symbols:calendar-today-outline-rounded" class="text-[1.05rem]" />
-		</div>
-		<time datetime={formatDateToYYYYMMDD(published)} class="shiori-mono text-[13px] font-bold text-50">
-			{displayDate}
-		</time>
-	</div>
+<div class:list={["flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-50", className]}>
+	<!-- Publish date (Shiori Space Mono) -->
+	<time datetime={formatDateToYYYYMMDD(published)} class="shiori-mono text-xs text-50">
+		{displayDate}
+	</time>
 
-	<!-- update date -->
+	<!-- Update date -->
 	{!hideUpdateDate && updated && updated.getTime() !== published.getTime() && (
-		<div class="flex items-center">
-			<div class="meta-icon">
-				<Icon name="material-symbols:edit-calendar-outline-rounded" class="text-[1.05rem]" />
-			</div>
-			<time datetime={formatDateToYYYYMMDD(updated)} class="shiori-mono text-[13px] font-bold text-50">
-				{displayUpdated}
-			</time>
-		</div>
+		<>
+			<span aria-hidden="true" class="text-[var(--meta-divider)]">·</span>
+			<span class="text-xs text-50">
+				更新于 <time datetime={formatDateToYYYYMMDD(updated)} class="shiori-mono">{displayUpdated}</time>
+			</span>
+		</>
 	)}
 
-	<!-- categories -->
-	<div class="flex items-center">
-		<div class="meta-icon">
-			<Icon name="material-symbols:book-2-outline-rounded" class="text-[1.05rem]" />
-		</div>
-		<div class="flex flex-row flex-nowrap items-center">
-			<a
-				href={getCategoryUrl(category)}
-				aria-label={`查看 ${category || i18n(I18nKey.uncategorized)} 分类下的全部文章`}
-				class="link-lg text-50 text-[13.5px] font-medium hover:text-[var(--primary)] whitespace-nowrap"
-			>
-				{category || i18n(I18nKey.uncategorized)}
-			</a>
-		</div>
-	</div>
+	<!-- Category -->
+	<span aria-hidden="true" class="text-[var(--meta-divider)]">·</span>
+	<a
+		href={getCategoryUrl(category)}
+		aria-label={`查看 ${category || i18n(I18nKey.uncategorized)} 分类下的全部文章`}
+		class="text-50 hover:text-90 hover:underline decoration-1 underline-offset-4 transition-colors duration-150 whitespace-nowrap"
+	>
+		{category || i18n(I18nKey.uncategorized)}
+	</a>
 
-	<!-- tags -->
-	<div class:list={["items-center", { flex: !hideTagsForMobile, "hidden md:flex": hideTagsForMobile }]}>
-		<div class="meta-icon">
-			<Icon name="material-symbols:tag-rounded" class="text-[1.05rem]" />
-		</div>
-		<div class="flex flex-row flex-nowrap items-center">
-			{tags && tags.length > 0 && tags.map((tag, i) => (
+	<!-- Tags -->
+	{tags && tags.length > 0 && (
+		<div class:list={["items-center gap-x-1.5", { flex: !hideTagsForMobile, "hidden md:flex": hideTagsForMobile }]}>
+			<span aria-hidden="true" class="text-[var(--meta-divider)]">·</span>
+			{tags.map((tag, i) => (
 				<>
-					<div class:list={[{ hidden: i === 0 }, "mx-1.5 text-[var(--meta-divider)] text-sm"]}>/</div>
+					{i > 0 && <span aria-hidden="true" class="text-[var(--meta-divider)]">/</span>}
 					<a
 						href={getTagUrl(tag)}
 						aria-label={`查看标签 ${tag.trim()} 下的全部文章`}
-						class="link-lg text-50 text-[13.5px] font-medium hover:text-[var(--primary)] whitespace-nowrap"
+						class="text-50 hover:text-90 hover:underline decoration-1 underline-offset-4 transition-colors duration-150 whitespace-nowrap"
 					>
 						{tag.trim()}
 					</a>
 				</>
 			))}
-			{!(tags && tags.length > 0) && (
-				<div class="text-50 text-[13.5px] font-medium">{i18n(I18nKey.noTags)}</div>
-			)}
 		</div>
-	</div>
+	)}
 </div>

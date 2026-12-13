@@ -12,8 +12,8 @@ export const siteConfig: SiteConfig = {
 	subtitle: "手记 · DannyFeng.top",
 	lang: "zh_CN",
 	themeColor: {
-		hue: 350, // Shiori rose-berry (#b85073); visitors can still customize via hue slider
-		fixed: false,
+		hue: 350, // Fixed Shiori rose-berry (#b85073) matching DannyFeng.top
+		fixed: true,
 	},
 	banner: {
 		enable: false,

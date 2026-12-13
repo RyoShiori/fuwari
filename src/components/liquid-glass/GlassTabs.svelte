@@ -31,7 +31,7 @@ let {
 	orientation = "horizontal",
 	size = "md",
 	surface = "recessed",
-	highlightClassName = "bg-white dark:bg-[#353244] shadow-[0_1px_4px_rgba(37,36,46,0.1)] dark:shadow-[0_1px_6px_rgba(0,0,0,0.34)] ring-1 ring-black/[0.05] dark:ring-white/[0.12]",
+	highlightClassName = "bg-white/95 dark:bg-white/[0.12] shadow-[0_1px_3px_rgba(37,36,46,0.08)] dark:shadow-none ring-1 ring-black/[0.06] dark:ring-white/[0.12]",
 	class: className = "",
 	icon,
 }: Props = $props();

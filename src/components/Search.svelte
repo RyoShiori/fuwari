@@ -39,7 +39,7 @@ const fakeResult: SearchResult[] = [
 ];
 
 const togglePanel = () => {
-	for (const id of ["display-setting", "nav-menu-panel", "light-dark-panel"]) {
+	for (const id of ["nav-menu-panel", "light-dark-panel"]) {
 		document.getElementById(id)?.classList.add("float-panel-closed");
 	}
 	const panel = document.getElementById("search-panel");
@@ -56,11 +56,7 @@ const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
 	if (!panel || !isDesktop) return;
 
 	if (show) {
-		for (const id of [
-			"display-setting",
-			"nav-menu-panel",
-			"light-dark-panel",
-		]) {
+		for (const id of ["nav-menu-panel", "light-dark-panel"]) {
 			document.getElementById(id)?.classList.add("float-panel-closed");
 		}
 		panel.classList.remove("float-panel-closed");
@@ -143,14 +139,14 @@ $effect(() => {
 });
 </script>
 
-<!-- Compact pill search field on wide desktops -->
+<!-- Quiet hairline search field on wide desktops -->
 <div
 	id="search-bar"
-	class="hidden xl:flex relative items-center h-9 mr-1 rounded-full bg-black/[0.045] hover:bg-black/[0.07] focus-within:bg-white/80 dark:bg-white/[0.07] dark:hover:bg-white/[0.11] dark:focus-within:bg-white/[0.12] transition-[background-color,box-shadow] duration-150 focus-within:ring-1 focus-within:ring-[var(--primary)]/40"
+	class="hidden xl:flex relative items-center h-9 mr-1 rounded-lg border border-[var(--rule)] bg-transparent hover:border-[var(--rule-strong)] focus-within:border-[var(--rule-strong)] focus-within:bg-[var(--surface-subtle)] transition-[background-color,border-color] duration-150"
 >
 	<Icon
 		icon="material-symbols:search"
-		class="absolute text-[1.15rem] pointer-events-none left-3 text-[var(--muted)]"
+		class="absolute text-[1.1rem] pointer-events-none left-2.5 text-[var(--muted)]"
 	/>
 	<input
 		type="search"
@@ -158,7 +154,7 @@ $effect(() => {
 		placeholder={i18n(I18nKey.search)}
 		bind:value={keywordDesktop}
 		onfocus={() => keywordDesktop && runSearch(keywordDesktop, true)}
-		class="pl-9 pr-7 text-[13.5px] bg-transparent outline-0 h-full w-32 focus:w-48 text-[var(--ink)] dark:text-white placeholder:text-[var(--muted)] transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]"
+		class="pl-8 pr-7 text-[13.5px] bg-transparent outline-0 h-full w-32 focus:w-44 text-[var(--ink)] placeholder:text-[var(--muted)] transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
 	/>
 	{#if keywordDesktop}
 		<button
@@ -169,7 +165,7 @@ $effect(() => {
 				result = [];
 				setPanelVisibility(false, true);
 			}}
-			class="absolute right-1.5 w-5 h-5 rounded-full inline-flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] dark:hover:text-white hover:bg-black/[0.06] dark:hover:bg-white/[0.12] transition-colors duration-150"
+			class="absolute right-1.5 w-5 h-5 rounded-md inline-flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--btn-plain-bg-hover)] transition-colors duration-150"
 		>
 			<Icon icon="material-symbols:close-rounded" class="text-[0.95rem]" />
 		</button>
@@ -183,9 +179,9 @@ $effect(() => {
 	aria-label={i18n(I18nKey.search)}
 	aria-controls="search-panel"
 	id="search-switch"
-	class="btn-plain scale-animation xl:!hidden rounded-full w-9 h-9 active:scale-[0.94]"
+	class="btn-plain scale-animation xl:!hidden rounded-lg w-9 h-9 active:scale-[0.95]"
 >
-	<Icon icon="material-symbols:search" class="text-[1.2rem]" />
+	<Icon icon="material-symbols:search" class="text-[1.15rem]" />
 </button>
 
 <!-- Floating liquid-glass search results panel -->

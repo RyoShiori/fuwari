@@ -26,7 +26,7 @@ import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-cop
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://blog.dannyfeng.top/",
+	site: "https://blogs.dannyfeng.top/",
 	base: "/",
 	trailingSlash: "always",
 	integrations: [
@@ -154,6 +154,16 @@ export default defineConfig({
 		],
 	},
 	vite: {
+		server: {
+			headers: {
+				"Access-Control-Allow-Origin": "*",
+			},
+		},
+		preview: {
+			headers: {
+				"Access-Control-Allow-Origin": "*",
+			},
+		},
 		build: {
 			rollupOptions: {
 				onwarn(warning, warn) {

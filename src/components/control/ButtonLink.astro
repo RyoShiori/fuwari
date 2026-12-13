@@ -10,13 +10,13 @@ const { badge, url, label } = Astro.props;
 <a
 	href={url}
 	aria-label={label}
-	class="group flex items-center justify-between w-full h-10 rounded-xl px-2.5 hover:pl-3.5 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] text-75 hover:text-[var(--primary)] transition-[padding-left,background-color,color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+	class="group flex items-center justify-between w-full h-8 rounded-md px-2 -mx-2 hover:bg-[var(--btn-plain-bg-hover)] text-75 hover:text-90 transition-colors duration-150"
 >
-	<span class="overflow-hidden text-left whitespace-nowrap text-ellipsis text-[14px] font-medium">
+	<span class="overflow-hidden text-left whitespace-nowrap text-ellipsis text-[14px]">
 		<slot></slot>
 	</span>
 	{badge !== undefined && badge !== null && badge !== "" && (
-		<span class="shiori-mono px-2 h-6 ml-3 min-w-[1.75rem] rounded-full text-xs font-bold text-[var(--btn-content)] bg-[var(--btn-regular-bg)] flex items-center justify-center">
+		<span class="shiori-mono text-xs text-50 ml-3 shrink-0">
 			{badge}
 		</span>
 	)}

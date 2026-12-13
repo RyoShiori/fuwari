@@ -1,14 +1,11 @@
 ---
 import { Icon } from "astro-icon/components";
-import { navBarConfig, siteConfig } from "../config";
+import { navBarConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import type { LinkPreset, NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
 import LightDarkSwitch from "./LightDarkSwitch.svelte";
-import FloatingNavTabs from "./liquid-glass/FloatingNavTabs.svelte";
-import GlassSurface from "./liquid-glass/GlassSurface.astro";
 import Search from "./Search.svelte";
-import DisplaySettings from "./widget/DisplaySettings.svelte";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
@@ -21,128 +18,82 @@ const links: NavBarLink[] = navBarConfig.links.map(
 		return item;
 	},
 );
-
-const resolvedLinks = links.map((l) => ({
-	name: l.name,
-	url: l.external ? l.url : url(l.url),
-	external: l.external,
-}));
 ---
 
 <header id="navbar" class:list={["relative z-50 onload-animation", className]}>
-	<div class="flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between gap-2 md:gap-3">
-		<!-- Left: Shiori sub-site brand capsule -->
-		<div class="justify-self-start shrink-0 pointer-events-auto">
-			<GlassSurface
-				preset="nav"
-				material="clear"
-				blur={10}
-				tint={0.68}
-				class="rounded-full h-12 px-3 md:px-3.5 inline-flex items-center shrink-0"
-			>
-				<a
-					href={url("/")}
-					aria-label="shiori. 手记首页，DannyFeng.top 子站"
-					class="inline-flex items-center gap-2 rounded-full pr-1 py-1 whitespace-nowrap shrink-0 text-[var(--ink)] dark:text-white active:scale-[0.97] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]"
-				>
-					<img
-						src={url("/shiori/flower.svg")}
-						width="26"
-						height="26"
-						alt=""
-						class="w-[26px] h-[26px] shrink-0 select-none"
-						draggable="false"
-					/>
-					<span class="shiori-wordmark text-[1.45rem] md:text-[1.55rem] whitespace-nowrap text-[var(--ink)] dark:text-white" lang="en">
-						shiori<span class="text-[var(--primary)]">.</span>
-					</span>
-					<span
-						aria-hidden="true"
-						class="hidden sm:inline-block shrink-0 h-3.5 w-px bg-black/15 dark:bg-white/20 mx-0.5"
-					></span>
-					<span class="hidden sm:inline-block whitespace-nowrap shrink-0 text-[13px] font-semibold tracking-[-0.01em] text-[var(--muted)]">
-						手记
-					</span>
-				</a>
-			</GlassSurface>
+	<!-- Desktop: quiet frameless Shiori masthead row. Mobile: single unified floating rounded Liquid Glass bar. -->
+	<div class="relative flex items-center justify-between h-12 max-md:px-3">
+		<div
+			aria-hidden="true"
+			data-liquid-glass="surface"
+			data-glass-host=""
+			data-glass-preset="nav"
+			data-glass-material="clear"
+			data-glass-blur="10"
+			data-glass-tint="0.72"
+			class="md:hidden absolute inset-0 rounded-full glass-fallback-clear pointer-events-none"
+		>
+			<span class="glass-ambient-shadow"></span>
 		</div>
 
-		<!-- Center: Floating Rounded Liquid Glass Tab Bar (desktop & tablet) -->
-		<div class="hidden md:flex justify-self-center pointer-events-auto">
-			<FloatingNavTabs
-				client:load
-				links={resolvedLinks}
-				initialPath={Astro.url.pathname}
-				ariaLabel="主导航"
+		<!-- Left: Clean frameless Shiori wordmark matching DannyFeng.top -->
+		<a
+			href={url("/")}
+			aria-label="shiori. 手记首页，DannyFeng.top 子站"
+			class="relative z-10 inline-flex items-center gap-2 py-1 whitespace-nowrap shrink-0 text-[var(--ink)] active:scale-[0.98] transition-transform duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-ring)]"
+		>
+			<img
+				src={url("/shiori/flower.svg")}
+				width="26"
+				height="26"
+				alt=""
+				class="w-[26px] h-[26px] shrink-0 select-none"
+				draggable="false"
 			/>
-		</div>
+			<span class="shiori-wordmark text-[1.55rem] md:text-[1.7rem] whitespace-nowrap text-[var(--ink)]" lang="en">
+				shiori<span class="text-[var(--primary)]">.</span>
+			</span>
+			<span
+				aria-hidden="true"
+				class="hidden sm:inline-block shrink-0 h-3.5 w-px bg-[var(--rule-strong)] mx-1"
+			></span>
+			<span class="hidden sm:inline-block whitespace-nowrap shrink-0 text-[13px] font-medium text-[var(--muted)]">
+				手记
+			</span>
+		</a>
 
-		<!-- Right: Floating Liquid Glass Utility Controls -->
-		<div class="justify-self-end pointer-events-auto">
-			<GlassSurface
-				preset="nav"
-				material="clear"
-				blur={10}
-				tint={0.68}
-				class="rounded-full h-12 px-1.5 inline-flex items-center gap-0.5"
+		<!-- Right: Quiet unboxed utility controls -->
+		<div class="relative z-10 inline-flex items-center gap-1">
+			<Search client:load />
+			<LightDarkSwitch client:load />
+			<button
+				type="button"
+				aria-label="导航菜单"
+				aria-controls="nav-menu-panel"
+				name="Nav Menu"
+				class="btn-plain scale-animation rounded-lg w-9 h-9 active:scale-[0.95] md:!hidden"
+				id="nav-menu-switch"
 			>
-				<Search client:load />
-				{!siteConfig.themeColor.fixed && (
-					<button
-						type="button"
-						aria-label="主题色设置"
-						aria-controls="display-setting"
-						class="btn-plain scale-animation rounded-full h-9 w-9 active:scale-[0.94]"
-						id="display-settings-switch"
-					>
-						<Icon name="material-symbols:palette-outline" class="text-[1.2rem]" />
-					</button>
-				)}
-				<LightDarkSwitch client:load />
-				<button
-					type="button"
-					aria-label="导航菜单"
-					aria-controls="nav-menu-panel"
-					name="Nav Menu"
-					class="btn-plain scale-animation rounded-full w-9 h-9 active:scale-[0.94] md:!hidden"
-					id="nav-menu-switch"
-				>
-					<Icon name="material-symbols:menu-rounded" class="text-[1.25rem]" />
-				</button>
-			</GlassSurface>
+				<Icon name="material-symbols:menu-rounded" class="text-[1.2rem]" />
+			</button>
 		</div>
 	</div>
 
-	<!-- Floating Liquid Glass Popovers -->
-	<div class="pointer-events-auto">
+	<!-- Floating Liquid Glass Popovers (only rendered when triggered) -->
+	<div>
 		<NavMenuPanel links={links} />
-		<DisplaySettings client:only="svelte" />
 	</div>
 </header>
 
 <script>
 function closeOtherPanels(exceptId: string) {
-	for (const id of [
-		"display-setting",
-		"nav-menu-panel",
-		"search-panel",
-		"light-dark-panel",
-	]) {
+	for (const id of ["nav-menu-panel", "search-panel", "light-dark-panel"]) {
 		if (id === exceptId) continue;
 		document.getElementById(id)?.classList.add("float-panel-closed");
 	}
 }
 
 function loadButtonScript() {
-	const settingBtn = document.getElementById("display-settings-switch");
-	if (settingBtn) {
-		settingBtn.onclick = () => {
-			closeOtherPanels("display-setting");
-			const settingPanel = document.getElementById("display-setting");
-			settingPanel?.classList.toggle("float-panel-closed");
-		};
-	}
-
 	const menuBtn = document.getElementById("nav-menu-switch");
 	if (menuBtn) {
 		menuBtn.onclick = () => {

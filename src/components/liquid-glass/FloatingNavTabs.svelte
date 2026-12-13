@@ -95,7 +95,7 @@ function handleTabClick(item: FloatingNavItem) {
 	<GlassLayer
 		material="clear"
 		blur={10}
-		tint={0.68}
+		tint={0.72}
 		swell={false}
 		pull={false}
 		optics={FLOATING_NAV_OPTICS}
@@ -115,17 +115,17 @@ function handleTabClick(item: FloatingNavItem) {
 				data-glass-tab=""
 				aria-current={isExact ? "page" : undefined}
 				onclick={() => handleTabClick(item)}
-				class={`relative inline-flex h-9 items-center justify-center rounded-full px-4 text-[14px] font-semibold whitespace-nowrap select-none outline-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
+				class={`relative inline-flex h-9 items-center justify-center rounded-full px-4 text-[14px] font-medium whitespace-nowrap select-none outline-none transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)] ${
 					isSelected
 						? "text-[var(--ink)] dark:text-white"
-						: "text-[var(--muted)] hover:text-[var(--ink)] dark:text-[#b4b1c2] dark:hover:text-white"
+						: "text-[var(--muted)] hover:text-[var(--ink)] dark:text-[#9a9aa4] dark:hover:text-white"
 				}`}
 			>
 				{#if isSelected}
 					<span
 						aria-hidden="true"
 						data-glass-highlight=""
-						class="absolute inset-0 rounded-full bg-white dark:bg-[#343143] shadow-[0_1px_4px_rgba(37,36,46,0.1)] dark:shadow-[0_1px_6px_rgba(0,0,0,0.34)] ring-1 ring-black/[0.05] dark:ring-white/[0.12]"
+						class="absolute inset-0 rounded-full bg-white/95 dark:bg-white/[0.12] shadow-[0_1px_3px_rgba(37,36,46,0.08)] dark:shadow-none ring-1 ring-black/[0.06] dark:ring-white/[0.12]"
 					></span>
 				{/if}
 				<span class="relative z-20">{item.name}</span>
@@ -136,7 +136,7 @@ function handleTabClick(item: FloatingNavItem) {
 	{#if externalLinks.length > 0}
 		<span
 			aria-hidden="true"
-			class="mx-1.5 h-4 w-px bg-black/10 dark:bg-white/15 shrink-0"
+			class="mx-1.5 h-3.5 w-px bg-black/12 dark:bg-white/14 shrink-0"
 		></span>
 		<div class="inline-flex items-center gap-0.5 pr-0.5">
 			{#each externalLinks as ext (ext.url)}
@@ -144,15 +144,15 @@ function handleTabClick(item: FloatingNavItem) {
 					href={ext.url}
 					target="_blank"
 					rel="noopener noreferrer"
-					class="relative inline-flex h-9 items-center justify-center gap-1 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap select-none text-[var(--primary)] hover:bg-[var(--btn-plain-bg-hover)] active:scale-[0.97] transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
+					class="relative inline-flex h-9 items-center justify-center gap-1 rounded-full px-3.5 text-[13.5px] font-medium whitespace-nowrap select-none text-[var(--muted)] hover:text-[var(--ink)] dark:text-[#9a9aa4] dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06] active:scale-[0.98] transition-[color,background-color,transform] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]"
 				>
-					<span class="font-display tracking-[-0.02em]">{ext.name}</span>
+					<span>{ext.name}</span>
 					<svg
-						class="w-3.5 h-3.5 shrink-0 opacity-80"
+						class="w-3.5 h-3.5 shrink-0 opacity-70"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
-						stroke-width="2.1"
+						stroke-width="1.8"
 						stroke-linecap="round"
 						stroke-linejoin="round"
 						aria-hidden="true"

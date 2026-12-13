@@ -86,65 +86,54 @@ onMount(() => {
 });
 </script>
 
-<div class="card-base px-6 md:px-8 py-6">
+<div class="pt-1 pb-6">
 	{#if tags.length > 0 || categories.length > 0 || uncategorized}
-		<div class="mb-4 pb-3 border-b border-[var(--line-divider)] flex items-center justify-between gap-2 text-sm text-50">
+		<div class="mb-6 pb-3 border-b border-[var(--rule)] flex items-center justify-between gap-2 text-sm text-50">
 			<div>
 				{#if categories.length > 0}
-					分类：<strong class="text-90">{categories.join(", ")}</strong>
+					分类：<strong class="text-90 font-medium">{categories.join(", ")}</strong>
 				{:else if tags.length > 0}
-					标签：<strong class="text-90">{tags.map((t) => `#${t}`).join(" ")}</strong>
+					标签：<strong class="text-90 font-medium">{tags.map((t) => `#${t}`).join(" ")}</strong>
 				{:else if uncategorized}
-					<strong class="text-90">{i18n(I18nKey.uncategorized)}</strong>
+					<strong class="text-90 font-medium">{i18n(I18nKey.uncategorized)}</strong>
 				{/if}
 			</div>
-			<a href="/archive/" class="link text-[var(--primary)] font-medium">查看全部</a>
+			<a href="/archive/" class="text-50 hover:text-90 hover:underline decoration-1 underline-offset-4">查看全部</a>
 		</div>
 	{/if}
 
-	{#each groups as group (group.year)}
-		<div>
-			<div class="flex flex-row w-full items-center h-[3.5rem]">
-				<div class="shiori-mono w-[18%] md:w-[12%] text-xl md:text-2xl font-bold text-right text-90">
-					{group.year}
+	<div class="flex flex-col gap-8">
+		{#each groups as group (group.year)}
+			<section>
+				<div class="flex items-baseline justify-between pb-2.5 border-b border-[var(--rule)]">
+					<h2 class="shiori-mono text-lg font-bold text-90">
+						{group.year}
+					</h2>
+					<span class="shiori-mono text-xs text-50">
+						{group.posts.length} {i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
+					</span>
 				</div>
-				<div class="w-[14%] md:w-[10%]">
-					<div class="h-3 w-3 bg-none rounded-full outline outline-[var(--primary)] mx-auto -outline-offset-[2px] z-20 outline-2"></div>
-				</div>
-				<div class="shiori-mono w-[68%] md:w-[78%] text-left text-xs text-50">
-					{group.posts.length} {i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
-				</div>
-			</div>
 
-			{#each group.posts as post (post.slug)}
-				<a
-					href={getPostUrlBySlug(post.slug)}
-					aria-label={post.data.title}
-					class="group btn-plain !block h-11 w-full rounded-xl hover:text-[initial]"
-				>
-					<div class="flex flex-row justify-start items-center h-full">
-						<div class="shiori-mono w-[18%] md:w-[12%] text-xs text-right text-50">
-							{formatDate(post.data.published)}
-						</div>
-
-						<div class="w-[14%] md:w-[10%] relative dash-line h-full flex items-center">
-							<div
-								class="mx-auto w-1.5 h-1.5 rounded-full group-hover:h-4 transition-[height,background-color] duration-150 bg-[oklch(0.55_0.04_var(--hue))] group-hover:bg-[var(--primary)] outline outline-4 z-20 outline-[var(--card-bg)] group-hover:outline-[var(--btn-plain-bg-hover)]"
-							></div>
-						</div>
-
-						<div
-							class="w-[68%] md:max-w-[60%] md:w-[60%] text-left font-semibold text-[15px] group-hover:translate-x-1 transition-[transform,color] duration-150 group-hover:text-[var(--primary)] text-90 pr-6 whitespace-nowrap text-ellipsis overflow-hidden"
+				<div class="divide-y divide-[var(--rule)]">
+					{#each group.posts as post (post.slug)}
+						<a
+							href={getPostUrlBySlug(post.slug)}
+							aria-label={post.data.title}
+							class="group flex items-baseline gap-4 py-3.5 hover:bg-[var(--btn-plain-bg-hover)] -mx-2 px-2 rounded-md transition-colors duration-150"
 						>
-							{post.data.title}
-						</div>
-
-						<div class="hidden md:block md:w-[18%] text-left text-xs whitespace-nowrap text-ellipsis overflow-hidden text-50">
-							{formatTag(post.data.tags)}
-						</div>
-					</div>
-				</a>
-			{/each}
-		</div>
-	{/each}
+							<span class="shiori-mono text-xs text-50 shrink-0 w-12">
+								{formatDate(post.data.published)}
+							</span>
+							<span class="flex-1 min-w-0 font-medium text-[15px] text-90 group-hover:underline decoration-1 underline-offset-4 truncate">
+								{post.data.title}
+							</span>
+							<span class="hidden md:inline text-xs text-50 shrink-0 max-w-[14rem] truncate">
+								{formatTag(post.data.tags)}
+							</span>
+						</a>
+					{/each}
+				</div>
+			</section>
+		{/each}
+	</div>
 </div>
